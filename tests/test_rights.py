@@ -52,44 +52,44 @@ async def call(mod, name, **override):
 
 
 class RightsTest(unittest.IsolatedAsyncioTestCase):
-    ##= docs/de/requirements/user-policies.md#fm-pol-1
+    ##= docs/requirements/user-policies.md#fm-pol-1
     ##= type=test
-    ## Ein Account ohne user_type gilt als Typ default.
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
+    ## An account without user_type MUST count as type default.
+    ##= docs/requirements/user-policies.md#fm-pol-2
     ##= type=test
-    ## Fehlt eine Aktion in allow, ist sie für alle Nutzertypen verboten.
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
+    ## If an action is missing from allow, it MUST be forbidden for all user types.
+    ##= docs/requirements/user-policies.md#fm-pol-2
     ##= type=test
-    ## Lehnt das Modul eine Aktion ab, antwortet Synapse mit 403 und dem Fehlercode M_FORBIDDEN.
+    ## If the module rejects an action, Synapse MUST respond with 403 and the error code M_FORBIDDEN.
     async def test_default_denied(self):
         for name in CALLS:
             mod, _ = make(user_type=None)
             self.assertEqual(await call(mod, name), Codes.FORBIDDEN, name)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-1
+    ##= docs/requirements/user-policies.md#fm-pol-1
     ##= type=test
-    ## Das Modul bestimmt die Rechte eines Nutzers ausschließlich über das Synapse-Feld user_type seines Accounts.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST determine a user's rights exclusively from the Synapse field user_type of their account.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion create_room prüft das Modul beim Anlegen eines Raums und beim Upgrade eines Raums.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action create_room when a room is created and when a room is upgraded.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion invite prüft das Modul bei jeder lokalen Einladung, auch bei Einladungen im Feld invite von createRoom und über den State-Endpunkt mit m.room.member.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action invite on every local invitation, including invitations in the invite field of createRoom and via the state endpoint with m.room.member.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion invite_3pid prüft das Modul bei Einladungen über E-Mail-Adresse oder Telefonnummer.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action invite_3pid on invitations by email address or phone number.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion create_room_alias prüft das Modul beim Anlegen eines Alias, auch über room_alias_name in createRoom.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action create_room_alias when an alias is created, including via room_alias_name in createRoom.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion publish_room prüft das Modul beim Veröffentlichen eines Raums im Raumverzeichnis.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action publish_room when a room is published in the room directory.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion send_state_event prüft das Modul bei jedem PUT auf den State-Endpunkt eines Raums.
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action send_state_event on every PUT to a room's state endpoint.
+    ##= docs/requirements/user-policies.md#fm-pol-3
     ##= type=test
-    ## Die Aktion join_uninvited_room prüft das Modul bei jedem Beitritt zu einem Raum, in den der Nutzer nicht eingeladen ist.
+    ## The module MUST check the action join_uninvited_room on every join to a room the user has not been invited to.
     async def test_bot_allowed(self):
         for name, (_, action) in CALLS.items():
             # create_room_alias and publish_room are denied to everyone by default.
@@ -97,9 +97,9 @@ class RightsTest(unittest.IsolatedAsyncioTestCase):
             mod, _ = make(cfg)
             self.assertEqual(await call(mod, name), NOT_SPAM, name)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
+    ##= docs/requirements/user-policies.md#fm-pol-2
     ##= type=test
-    ## Kann das Modul den Nutzertyp eines Accounts nicht ermitteln, lehnt es die Aktion ab.
+    ## If the module cannot determine the user type of an account, it MUST reject the action.
     async def test_unknown_user_denied(self):
         # Even where the config would allow every type, including default.
         cfg = {"allow": {a: ["bot", "default"] for _, a in CALLS.values()}}
@@ -112,9 +112,9 @@ class RightsTest(unittest.IsolatedAsyncioTestCase):
             mod, _ = make()
             self.assertEqual(await call(mod, name), Codes.FORBIDDEN, name)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-4
+    ##= docs/requirements/user-policies.md#fm-pol-4
     ##= type=test
-    ## Das Modul schränkt Login, Logout, das Ändern von Displayname und Avatar, das Annehmen einer Einladung, das Lesen und Senden von Nachrichten und den Austausch von E2EE-Schlüsseln nicht ein.
+    ## The module MUST NOT restrict login, logout, changing display name and avatar, accepting an invitation, reading and sending messages, or exchanging E2EE keys.
     async def test_join_when_invited_not_gated(self):
         mod, _ = make(user_type=None)
         self.assertEqual(

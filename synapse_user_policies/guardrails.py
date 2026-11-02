@@ -7,21 +7,21 @@ _STATE_RULES = {
 }
 
 
-##= docs/de/requirements/user-policies.md#fm-pol-10
-## Die Join-Rule eines Raums ist immer invite.
-##= docs/de/requirements/user-policies.md#fm-pol-10
-## Die History-Visibility eines Raums ist nie world_readable.
-##= docs/de/requirements/user-policies.md#fm-pol-10
-## Der Guest-Access eines Raums ist nie can_join.
+##= docs/requirements/user-policies.md#fm-pol-10
+## The join rule of a room MUST always be invite.
+##= docs/requirements/user-policies.md#fm-pol-10
+## The history visibility of a room MUST NOT be world_readable.
+##= docs/requirements/user-policies.md#fm-pol-10
+## The guest access of a room MUST NOT be can_join.
 def state_event_violation(event_type: str, content: dict) -> bool:
     rule = _STATE_RULES.get(event_type)
     return bool(rule and rule(content))
 
 
-##= docs/de/requirements/user-policies.md#fm-pol-10
-## Jeder Raum ist ab seiner Erstellung verschlüsselt.
-##= docs/de/requirements/user-policies.md#fm-pol-10
-## Das Modul lehnt jede Erstellung eines Raums und jedes Event ab, das eine dieser Bedingungen verletzen würde.
+##= docs/requirements/user-policies.md#fm-pol-10
+## Every room MUST be encrypted from its creation.
+##= docs/requirements/user-policies.md#fm-pol-10
+## The module MUST reject every room creation and every event that would violate one of these conditions.
 def check_create_room(request_content: dict) -> str | None:
     """Return a rejection reason, or None. Mutates request_content: forces guest_access forbidden."""
     if (

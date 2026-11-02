@@ -6,12 +6,12 @@ from synapse_user_policies.config import allowed, parse_config
 
 
 class ConfigTest(unittest.TestCase):
-    ##= docs/de/requirements/user-policies.md#fm-pol-5
+    ##= docs/requirements/user-policies.md#fm-pol-5
     ##= type=test
-    ## Ohne eigene Angabe erlaubt allow die Aktionen create_room, invite, invite_3pid, send_state_event und join_uninvited_room nur dem Typ bot.
-    ##= docs/de/requirements/user-policies.md#fm-pol-5
+    ## Unless configured otherwise, allow MUST permit the actions create_room, invite, invite_3pid, send_state_event and join_uninvited_room only for type bot.
+    ##= docs/requirements/user-policies.md#fm-pol-5
     ##= type=test
-    ## Ohne eigene Angabe erlaubt allow die Aktionen create_room_alias und publish_room keinem Nutzertyp.
+    ## Unless configured otherwise, allow MUST permit the actions create_room_alias and publish_room for no user type.
     def test_defaults(self):
         cfg = parse_config({})
         for a in (
@@ -35,25 +35,25 @@ class ConfigTest(unittest.TestCase):
         self.assertTrue(allowed(cfg, "create_room", "bot"))
         self.assertFalse(allowed(cfg, "create_room", None))
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
+    ##= docs/requirements/user-policies.md#fm-pol-2
     ##= type=test
-    ## Fehlt eine Aktion in allow, ist sie für alle Nutzertypen verboten.
+    ## If an action is missing from allow, it MUST be forbidden for all user types.
     def test_missing_action_forbidden_for_all(self):
         cfg = parse_config({})
         self.assertFalse(allowed(cfg, "unknown", "bot"))
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
+    ##= docs/requirements/user-policies.md#fm-pol-2
     ##= type=test
-    ## Eine Aktion ist nur den Nutzertypen erlaubt, die in der Konfiguration allow für diese Aktion aufgeführt sind.
+    ## An action MUST be allowed only for the user types listed for this action in the configuration allow.
     def test_default_type_is_none(self):
         cfg = parse_config({})
         self.assertFalse(allowed(cfg, "create_room", None))
         self.assertTrue(allowed(cfg, "create_room", "bot"))
         self.assertFalse(allowed(cfg, "create_room", "support"))
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-6
+    ##= docs/requirements/user-policies.md#fm-pol-6
     ##= type=test
-    ## Enthält die Konfiguration eine unbekannte Aktion, einen unbekannten Schlüssel oder einen Wert vom falschen Typ, startet Synapse nicht.
+    ## If the configuration contains an unknown action, an unknown key or a value of the wrong type, Synapse MUST NOT start.
     def test_invalid_config_rejected(self):
         cases = {
             "unknown key": {"nope": 1},

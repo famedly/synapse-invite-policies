@@ -11,9 +11,9 @@ import (
 )
 
 func TestDefaultCannotCreateRoom(t *testing.T) {
-	//= docs/de/requirements/user-policies.md#ak-fm-pol-2-1
+	//= docs/requirements/user-policies.md#ak-fm-pol-2-1
 	//= type=test
-	//# THEN antwortet Synapse mit 403 und M_FORBIDDEN
+	//# THEN Synapse MUST respond with 403 and M_FORBIDDEN
 	d := complement.Deploy(t, 1)
 	defer d.Destroy(t)
 	user := newDefaultUser(t, d)
@@ -25,9 +25,9 @@ func TestDefaultCannotCreateRoom(t *testing.T) {
 		JSON:       []match.JSON{match.JSONKeyEqual("errcode", "M_FORBIDDEN")},
 	})
 
-	//= docs/de/requirements/user-policies.md#ak-fm-pol-2-1
+	//= docs/requirements/user-policies.md#ak-fm-pol-2-1
 	//= type=test
-	//# AND es entsteht kein Raum
+	//# AND no room MUST be created
 	res = user.MustDo(t, "GET", []string{"_matrix", "client", "v3", "joined_rooms"})
 	must.MatchResponse(t, res, match.HTTPResponse{
 		JSON: []match.JSON{match.JSONKeyArrayOfSize("joined_rooms", 0)},
@@ -35,9 +35,9 @@ func TestDefaultCannotCreateRoom(t *testing.T) {
 }
 
 func TestBotCanCreateRoom(t *testing.T) {
-	//= docs/de/requirements/user-policies.md#ak-fm-pol-2-2
+	//= docs/requirements/user-policies.md#ak-fm-pol-2-2
 	//= type=test
-	//# THEN entsteht der Raum
+	//# THEN the room MUST be created
 	d := complement.Deploy(t, 1)
 	defer d.Destroy(t)
 	bot := newBot(t, d)

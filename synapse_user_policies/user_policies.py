@@ -14,8 +14,8 @@ class UserPolicies:
     def __init__(self, config: cfg.Config, api: ModuleApi):
         self._config = config
         self._api = api
-        ##= docs/de/requirements/user-policies.md#fm-pol-4
-        ## Das Modul schränkt Login, Logout, das Ändern von Displayname und Avatar, das Annehmen einer Einladung, das Lesen und Senden von Nachrichten und den Austausch von E2EE-Schlüsseln nicht ein.
+        ##= docs/requirements/user-policies.md#fm-pol-4
+        ## The module MUST NOT restrict login, logout, changing display name and avatar, accepting an invitation, reading and sending messages, or exchanging E2EE keys.
         # Deliberately not registered: check_username_for_spam, check_registration_for_spam,
         # check_event_for_spam, user_may_join_room for invited users (returns NOT_SPAM below),
         # and every login, profile, message and key callback.
@@ -33,8 +33,8 @@ class UserPolicies:
             on_create_room=self.on_create_room,
         )
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
-    ## Die Leitplanken gelten für Nutzer jedes Typs, auch für bot.
+    ##= docs/requirements/user-policies.md#fm-pol-10
+    ## The guardrails MUST apply to users of every type, including bot.
     async def on_create_room(
         self, requester, request_content: JsonDict, is_requester_admin: bool
     ) -> None:
@@ -52,20 +52,20 @@ class UserPolicies:
             return False, None
         return True, None
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-1
-    ## Das Modul bestimmt die Rechte eines Nutzers ausschließlich über das Synapse-Feld user_type seines Accounts.
-    ##= docs/de/requirements/user-policies.md#fm-pol-1
-    ## Ein Account ohne user_type gilt als Typ default.
+    ##= docs/requirements/user-policies.md#fm-pol-1
+    ## The module MUST determine a user's rights exclusively from the Synapse field user_type of their account.
+    ##= docs/requirements/user-policies.md#fm-pol-1
+    ## An account without user_type MUST count as type default.
     async def _user_type(self, user_id: str) -> tuple[bool, str | None]:
         info = await self._api.get_userinfo_by_id(user_id)
         if info is None:
             return False, None
         return True, info.user_type
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
-    ## Kann das Modul den Nutzertyp eines Accounts nicht ermitteln, lehnt es die Aktion ab.
-    ##= docs/de/requirements/user-policies.md#fm-pol-2
-    ## Lehnt das Modul eine Aktion ab, antwortet Synapse mit 403 und dem Fehlercode M_FORBIDDEN.
+    ##= docs/requirements/user-policies.md#fm-pol-2
+    ## If the module cannot determine the user type of an account, it MUST reject the action.
+    ##= docs/requirements/user-policies.md#fm-pol-2
+    ## If the module rejects an action, Synapse MUST respond with 403 and the error code M_FORBIDDEN.
     async def _gate(self, action: str, user_id: str) -> Literal["NOT_SPAM"] | Codes:
         found, user_type = await self._user_type(user_id)
         # Codes.FORBIDDEN is M_FORBIDDEN, which Synapse answers with 403.
@@ -73,19 +73,19 @@ class UserPolicies:
             return NOT_SPAM
         return Codes.FORBIDDEN
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion create_room prüft das Modul beim Anlegen eines Raums und beim Upgrade eines Raums.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action create_room when a room is created and when a room is upgraded.
     async def user_may_create_room(self, user_id: str, room_config: JsonDict):
         return await self._gate("create_room", user_id)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion invite prüft das Modul bei jeder lokalen Einladung, auch bei Einladungen im Feld invite von createRoom und über den State-Endpunkt mit m.room.member.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action invite on every local invitation, including invitations in the invite field of createRoom and via the state endpoint with m.room.member.
     async def user_may_invite(self, inviter: str, invitee: str, room_id: str):
         verdict = await self._gate("invite", inviter)
         if verdict is not NOT_SPAM:
             return verdict
-        ##= docs/de/requirements/user-policies.md#fm-pol-11
-        ## Mehrere Nutzer vom Typ bot in einem Raum sind erlaubt.
+        ##= docs/requirements/user-policies.md#fm-pol-11
+        ## Multiple users of type bot MUST be allowed in a room.
         # Unknown invitee counts as non-bot (fail-closed).
         _, invitee_type = await self._user_type(invitee)
         if invitee_type != "bot" and await self._default_member_count(
@@ -94,10 +94,10 @@ class UserPolicies:
             return Codes.FORBIDDEN
         return NOT_SPAM
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-11
-    ## In einem Raum waren höchstens so viele Nutzer, die nicht vom Typ bot sind, jemals eingeladen oder Mitglied, wie max_default_members_per_room angibt.
-    ##= docs/de/requirements/user-policies.md#fm-pol-11
-    ## Ohne eigene Angabe ist max_default_members_per_room gleich 1.
+    ##= docs/requirements/user-policies.md#fm-pol-11
+    ## The module MUST ensure that in a room at most as many users who are not of type bot have ever been invited or been members as max_default_members_per_room specifies.
+    ##= docs/requirements/user-policies.md#fm-pol-11
+    ## Unless configured otherwise, max_default_members_per_room MUST equal 1.
     async def _default_member_count(
         self, room_id: str, exclude: str | None = None
     ) -> int:
@@ -112,15 +112,15 @@ class UserPolicies:
             count += user_type != "bot"  # unknown userinfo also yields None
         return count
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion invite_3pid prüft das Modul bei Einladungen über E-Mail-Adresse oder Telefonnummer.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action invite_3pid on invitations by email address or phone number.
     async def user_may_send_3pid_invite(
         self, inviter: str, medium: str, address: str, room_id: str
     ):
         return await self._gate("invite_3pid", inviter)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion create_room_alias prüft das Modul beim Anlegen eines Alias, auch über room_alias_name in createRoom.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action create_room_alias when an alias is created, including via room_alias_name in createRoom.
     async def user_may_create_room_alias(self, user_id: str, room_alias: RoomAlias):
         verdict = await self._gate("create_room_alias", user_id)
         pattern = self._config.alias_pattern
@@ -133,13 +133,13 @@ class UserPolicies:
             return Codes.FORBIDDEN
         return verdict
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion publish_room prüft das Modul beim Veröffentlichen eines Raums im Raumverzeichnis.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action publish_room when a room is published in the room directory.
     async def user_may_publish_room(self, user_id: str, room_id: str):
         return await self._gate("publish_room", user_id)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion send_state_event prüft das Modul bei jedem PUT auf den State-Endpunkt eines Raums.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action send_state_event on every PUT to a room's state endpoint.
     async def user_may_send_state_event(
         self,
         user_id: str,
@@ -152,8 +152,8 @@ class UserPolicies:
             return NOT_SPAM
         return await self._gate("send_state_event", user_id)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-3
-    ## Die Aktion join_uninvited_room prüft das Modul bei jedem Beitritt zu einem Raum, in den der Nutzer nicht eingeladen ist.
+    ##= docs/requirements/user-policies.md#fm-pol-3
+    ## The module MUST check the action join_uninvited_room on every join to a room the user has not been invited to.
     async def user_may_join_room(self, user_id: str, room_id: str, is_invited: bool):
         if is_invited:
             return NOT_SPAM

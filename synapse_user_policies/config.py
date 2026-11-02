@@ -14,10 +14,10 @@ ACTIONS = (
     "join_uninvited_room",
 )
 
-##= docs/de/requirements/user-policies.md#fm-pol-5
-## Ohne eigene Angabe erlaubt allow die Aktionen create_room, invite, invite_3pid, send_state_event und join_uninvited_room nur dem Typ bot.
-##= docs/de/requirements/user-policies.md#fm-pol-5
-## Ohne eigene Angabe erlaubt allow die Aktionen create_room_alias und publish_room keinem Nutzertyp.
+##= docs/requirements/user-policies.md#fm-pol-5
+## Unless configured otherwise, allow MUST permit the actions create_room, invite, invite_3pid, send_state_event and join_uninvited_room only for type bot.
+##= docs/requirements/user-policies.md#fm-pol-5
+## Unless configured otherwise, allow MUST permit the actions create_room_alias and publish_room for no user type.
 _DEFAULT_ALLOW = {
     "create_room": ["bot"],
     "invite": ["bot"],
@@ -50,8 +50,8 @@ def _str_list(value, what: str) -> frozenset:
     return frozenset(value)
 
 
-##= docs/de/requirements/user-policies.md#fm-pol-6
-## Enthält die Konfiguration eine unbekannte Aktion, einen unbekannten Schlüssel oder einen Wert vom falschen Typ, startet Synapse nicht.
+##= docs/requirements/user-policies.md#fm-pol-6
+## If the configuration contains an unknown action, an unknown key or a value of the wrong type, Synapse MUST NOT start.
 def parse_config(raw: dict) -> Config:
     if not isinstance(raw, dict):
         raise ConfigError("config must be a mapping")
@@ -92,9 +92,9 @@ def parse_config(raw: dict) -> Config:
     return Config(allow, events, pattern, max_members)
 
 
-##= docs/de/requirements/user-policies.md#fm-pol-2
-## Eine Aktion ist nur den Nutzertypen erlaubt, die in der Konfiguration allow für diese Aktion aufgeführt sind.
-##= docs/de/requirements/user-policies.md#fm-pol-2
-## Fehlt eine Aktion in allow, ist sie für alle Nutzertypen verboten.
+##= docs/requirements/user-policies.md#fm-pol-2
+## An action MUST be allowed only for the user types listed for this action in the configuration allow.
+##= docs/requirements/user-policies.md#fm-pol-2
+## If an action is missing from allow, it MUST be forbidden for all user types.
 def allowed(config: Config, action: str, user_type: str | None) -> bool:
     return (user_type or "default") in config.allow.get(action, frozenset())

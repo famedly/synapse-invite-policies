@@ -18,13 +18,13 @@ func TestMemberCap(t *testing.T) {
 		bot.MustInviteRoom(t, roomID, first.UserID)
 		res := bot.Do(t, "POST", csapi("rooms", roomID, "invite"),
 			client.WithJSONBody(t, map[string]any{"user_id": second.UserID}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-11-1
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-11-1
 		//= type=test
-		//# AND der zweite Nutzer erhält keine Einladung
+		//# AND the second user MUST NOT receive an invitation
 		if n := pendingInvites(t, second); n != 0 {
 			t.Fatalf("second user has %d invites", n)
 		}
@@ -34,9 +34,9 @@ func TestMemberCap(t *testing.T) {
 		user, bot2 := newDefaultUser(t, d), newBot(t, d)
 		roomID := memberRoom(t, bot, user)
 		bot.MustInviteRoom(t, roomID, bot2.UserID)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-2
+		//= docs/requirements/user-policies.md#ak-fm-pol-11-2
 		//= type=test
-		//# THEN erhält der zweite Bot die Einladung
+		//# THEN the second bot MUST receive the invitation
 		if n := pendingInvites(t, bot2); n != 1 {
 			t.Fatalf("second bot has %d invites", n)
 		}
@@ -50,13 +50,13 @@ func TestMemberCap(t *testing.T) {
 		a.MustLeaveRoom(t, roomID)
 		res := bot.Do(t, "POST", csapi("rooms", roomID, "invite"),
 			client.WithJSONBody(t, map[string]any{"user_id": b.UserID}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-3
+		//= docs/requirements/user-policies.md#ak-fm-pol-11-3
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-3
+		//= docs/requirements/user-policies.md#ak-fm-pol-11-3
 		//= type=test
-		//# AND der andere Nutzer erhält keine Einladung
+		//# AND the other user MUST NOT receive an invitation
 		if n := pendingInvites(t, b); n != 0 {
 			t.Fatalf("other user has %d invites", n)
 		}

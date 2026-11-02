@@ -36,21 +36,21 @@ def event(event_type, content, is_state=True):
 
 
 class CheckCreateRoomTest(unittest.TestCase):
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
-    ## Die Join-Rule eines Raums ist immer invite.
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ## The join rule of a room MUST always be invite.
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
-    ## Die History-Visibility eines Raums ist nie world_readable.
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ## The history visibility of a room MUST NOT be world_readable.
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
-    ## Der Guest-Access eines Raums ist nie can_join.
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ## The guest access of a room MUST NOT be can_join.
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
-    ## Jeder Raum ist ab seiner Erstellung verschlüsselt.
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ## Every room MUST be encrypted from its creation.
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
-    ## Das Modul lehnt jede Erstellung eines Raums und jedes Event ab, das eine dieser Bedingungen verletzen würde.
+    ## The module MUST reject every room creation and every event that would violate one of these conditions.
     def test_violations(self):
         cases = {
             "public visibility": request(visibility="public"),
@@ -77,7 +77,7 @@ class CheckCreateRoomTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertIsNotNone(check_create_room(content))
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
     def test_private_chat_gets_guest_access_forbidden(self):
         content = request()
@@ -92,9 +92,9 @@ class CheckCreateRoomTest(unittest.TestCase):
 
 
 class CallbackTest(unittest.IsolatedAsyncioTestCase):
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
-    ## Die Leitplanken gelten für Nutzer jedes Typs, auch für bot.
+    ## The guardrails MUST apply to users of every type, including bot.
     async def test_applies_to_admins(self):
         with self.assertRaises(SynapseError) as cm:
             await policies().on_create_room(
@@ -107,7 +107,7 @@ class CallbackTest(unittest.IsolatedAsyncioTestCase):
     async def test_on_create_room_accepts_valid(self):
         await policies().on_create_room(Mock(), request(), False)
 
-    ##= docs/de/requirements/user-policies.md#fm-pol-10
+    ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
     async def test_check_event_allowed(self):
         p = policies()

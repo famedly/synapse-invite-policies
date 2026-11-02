@@ -25,13 +25,13 @@ func TestBotGuardrails(t *testing.T) {
 		n := joinedCount()
 		res := bot.Do(t, "POST", csapi("createRoom"), client.WithJSONBody(t,
 			botCreateRoomBody(map[string]any{"preset": "public_chat"})))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-10-1
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-10-1
 		//= type=test
-		//# AND es entsteht kein Raum
+		//# AND no room MUST be created
 		if got := joinedCount(); got != n {
 			t.Fatalf("joined rooms %d -> %d", n, got)
 		}
@@ -41,13 +41,13 @@ func TestBotGuardrails(t *testing.T) {
 		n := joinedCount()
 		res := bot.Do(t, "POST", csapi("createRoom"), client.WithJSONBody(t,
 			map[string]any{"preset": "private_chat"}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-2
+		//= docs/requirements/user-policies.md#ak-fm-pol-10-2
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-2
+		//= docs/requirements/user-policies.md#ak-fm-pol-10-2
 		//= type=test
-		//# AND es entsteht kein Raum
+		//# AND no room MUST be created
 		if got := joinedCount(); got != n {
 			t.Fatalf("joined rooms %d -> %d", n, got)
 		}
@@ -62,15 +62,15 @@ func TestBotGuardrails(t *testing.T) {
 		} {
 			res := bot.Do(t, "PUT", csapi("rooms", roomID, "state", c.typ, ""),
 				client.WithJSONBody(t, map[string]any{c.key: c.bad}))
-			//= docs/de/requirements/user-policies.md#ak-fm-pol-10-3
+			//= docs/requirements/user-policies.md#ak-fm-pol-10-3
 			//= type=test
-			//# THEN lehnt Synapse das Event ab
+			//# THEN Synapse MUST reject the event
 			if res.StatusCode < 400 {
 				t.Fatalf("%s=%s accepted with %d", c.typ, c.bad, res.StatusCode)
 			}
-			//= docs/de/requirements/user-policies.md#ak-fm-pol-10-3
+			//= docs/requirements/user-policies.md#ak-fm-pol-10-3
 			//= type=test
-			//# AND die Einstellung des Raums bleibt unverändert
+			//# AND the room's setting MUST remain unchanged
 			must.MatchResponse(t, bot.Do(t, "GET", csapi("rooms", roomID, "state", c.typ, "")), match.HTTPResponse{
 				JSON: []match.JSON{match.JSONKeyEqual(c.key, c.old)},
 			})

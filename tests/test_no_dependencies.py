@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class NoDependenciesTest(unittest.TestCase):
-    ##= docs/de/requirements/user-policies.md#fm-pol-20
+    ##= docs/requirements/user-policies.md#fm-pol-20
     ##= type=test
-    ## Das Modul braucht zur Laufzeit keine Python-Pakete außer Synapse und der Standardbibliothek.
+    ## At runtime, the module MUST NOT need Python packages other than Synapse and the standard library.
     def test_no_dependencies(self):
         for path in (ROOT / "synapse_user_policies").rglob("*.py"):
             for node in ast.walk(ast.parse(path.read_text())):

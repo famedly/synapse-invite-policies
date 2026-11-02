@@ -58,13 +58,13 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	t.Run("AK-FM-POL-3.1", func(t *testing.T) {
 		res := user.Do(t, "POST", csapi("createRoom"), client.WithJSONBody(t, botCreateRoomBody(
 			map[string]any{"invite": []string{other.UserID}})))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-1
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-1
 		//= type=test
-		//# AND der eingeladene Nutzer erhält keine Einladung
+		//# AND the invited user MUST NOT receive an invitation
 		if n := pendingInvites(t, other); n != 0 {
 			t.Fatalf("invitee has %d invites", n)
 		}
@@ -75,13 +75,13 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	t.Run("AK-FM-POL-3.2", func(t *testing.T) {
 		res := user.Do(t, "PUT", csapi("rooms", roomID, "state", "m.room.member", other.UserID),
 			client.WithJSONBody(t, map[string]any{"membership": "invite"}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-2
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-2
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-2
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-2
 		//= type=test
-		//# AND der andere Nutzer erhält keine Einladung
+		//# AND the other user MUST NOT receive an invitation
 		if n := pendingInvites(t, other); n != 0 {
 			t.Fatalf("invitee has %d invites", n)
 		}
@@ -90,9 +90,9 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	t.Run("AK-FM-POL-3.3", func(t *testing.T) {
 		res := user.Do(t, "POST", csapi("rooms", roomID, "invite"),
 			client.WithJSONBody(t, map[string]any{"user_id": other.UserID}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-3
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-3
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
 	})
 
@@ -102,13 +102,13 @@ func TestRightsOfDefaultUser(t *testing.T) {
 		n := len(gjson.GetBytes(client.ParseJSON(t, before), "joined_rooms").Array())
 		res := user.Do(t, "POST", csapi("rooms", roomID, "upgrade"),
 			client.WithJSONBody(t, map[string]any{"new_version": "10"}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-4
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-4
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-4
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-4
 		//= type=test
-		//# AND es entsteht kein neuer Raum
+		//# AND no new room MUST be created
 		after := user.MustDo(t, "GET", csapi("joined_rooms"))
 		must.MatchResponse(t, after, match.HTTPResponse{
 			JSON: []match.JSON{match.JSONKeyArrayOfSize("joined_rooms", n)},
@@ -119,9 +119,9 @@ func TestRightsOfDefaultUser(t *testing.T) {
 		// Synapse also rejects joins to invite-only rooms natively, and the module forbids any other join rule, so no module-only scenario exists.
 		uninvited := botCreateRoom(t, bot, nil)
 		res := other.Do(t, "POST", csapi("join", uninvited))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-5
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-5
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
 	})
 
@@ -132,13 +132,13 @@ func TestRightsOfDefaultUser(t *testing.T) {
 		changed["users"].(map[string]any)[other.UserID] = 50
 		res := user.Do(t, "PUT", csapi("rooms", roomID, "state", "m.room.power_levels", ""),
 			client.WithJSONBody(t, changed))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-6
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-6
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, res)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-6
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-6
 		//= type=test
-		//# AND m.room.power_levels bleibt unverändert
+		//# AND m.room.power_levels MUST remain unchanged
 		now := bot.MustGetStateEventContent(t, roomID, "m.room.power_levels", "")
 		if now.Raw != pl.Raw {
 			t.Fatalf("power levels changed: %s -> %s", pl.Raw, now.Raw)
@@ -151,9 +151,9 @@ func TestRightsOfDefaultUser(t *testing.T) {
 				"id_server": "id.example.org", "id_access_token": "token",
 				"medium": "email", "address": "x@example.org",
 			}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-7
+		//= docs/requirements/user-policies.md#ak-fm-pol-3-7
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		must.MatchResponse(t, res, match.HTTPResponse{
 			StatusCode: http.StatusForbidden,
 			JSON:       []match.JSON{match.JSONKeyEqual("errcode", "M_FORBIDDEN")},
@@ -161,22 +161,22 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	})
 
 	t.Run("AK-FM-POL-4.1", func(t *testing.T) {
-		pregnant := newDefaultUser(t, d)
+		user := newDefaultUser(t, d)
 		room := botCreateRoom(t, bot, nil)
-		bot.MustInviteRoom(t, room, pregnant.UserID)
-		pregnant.MustJoinRoom(t, room, nil)
-		res := pregnant.MustDo(t, "PUT", csapi("rooms", room, "send", "m.room.message", "txn1"),
+		bot.MustInviteRoom(t, room, user.UserID)
+		user.MustJoinRoom(t, room, nil)
+		res := user.MustDo(t, "PUT", csapi("rooms", room, "send", "m.room.message", "txn1"),
 			client.WithJSONBody(t, map[string]any{"msgtype": "m.text", "body": "hallo"}))
 		eventID := gjson.GetBytes(client.ParseJSON(t, res), "event_id").Str
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-4-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-4-1
 		//= type=test
-		//# THEN ist der Nutzer Mitglied des Raums
+		//# THEN the user MUST be a member of the room
 		must.MatchResponse(t, bot.MustDo(t, "GET", csapi("rooms", room, "joined_members")), match.HTTPResponse{
-			JSON: []match.JSON{match.JSONKeyPresent("joined." + gjson.Escape(pregnant.UserID))},
+			JSON: []match.JSON{match.JSONKeyPresent("joined." + gjson.Escape(user.UserID))},
 		})
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-4-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-4-1
 		//= type=test
-		//# AND die Nachricht steht im Raum
+		//# AND the message MUST be in the room
 		must.MatchResponse(t, bot.MustDo(t, "GET", csapi("rooms", room, "event", eventID)), match.HTTPResponse{
 			JSON: []match.JSON{match.JSONKeyEqual("content.body", "hallo")},
 		})
@@ -187,9 +187,9 @@ func TestRightsOfDefaultUser(t *testing.T) {
 			client.WithJSONBody(t, map[string]any{"displayname": "Neu"}))
 		avatar := user.Do(t, "PUT", csapi("profile", user.UserID, "avatar_url"),
 			client.WithJSONBody(t, map[string]any{"avatar_url": "mxc://hs1/abc"}))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-4-2
+		//= docs/requirements/user-policies.md#ak-fm-pol-4-2
 		//= type=test
-		//# THEN antwortet Synapse jeweils mit 200
+		//# THEN Synapse MUST respond with 200 in each case
 		must.MatchResponse(t, name, match.HTTPResponse{StatusCode: http.StatusOK})
 		must.MatchResponse(t, avatar, match.HTTPResponse{StatusCode: http.StatusOK})
 	})
@@ -200,14 +200,14 @@ func TestRightsOfDefaultUser(t *testing.T) {
 			client.WithJSONBody(t, map[string]any{"room_id": roomID}))
 		viaCreate := bot.Do(t, "POST", csapi("createRoom"), client.WithJSONBody(t,
 			botCreateRoomBody(map[string]any{"room_alias_name": "viacreate"})))
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-5-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-5-1
 		//= type=test
-		//# THEN antwortet Synapse mit 403
+		//# THEN Synapse MUST respond with 403
 		mustForbidden(t, direct)
 		mustForbidden(t, viaCreate)
-		//= docs/de/requirements/user-policies.md#ak-fm-pol-5-1
+		//= docs/requirements/user-policies.md#ak-fm-pol-5-1
 		//= type=test
-		//# AND der Alias existiert nicht
+		//# AND the alias MUST NOT exist
 		for _, a := range []string{"#direct:hs1", "#viacreate:hs1"} {
 			must.MatchResponse(t, bot.Do(t, "GET", csapi("directory", "room", a)),
 				match.HTTPResponse{StatusCode: http.StatusNotFound})
