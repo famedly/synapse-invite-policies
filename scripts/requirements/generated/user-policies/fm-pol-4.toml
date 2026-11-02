@@ -1,0 +1,7 @@
+target = "docs/de/requirements/user-policies.md#fm-pol-4"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Das Modul schränkt Login, Logout, das Ändern von Displayname und Avatar, das Annehmen einer Einladung, das Lesen und Senden von Nachrichten und den Austausch von E2EE-Schlüsseln nicht ein.
+'''

@@ -1,0 +1,13 @@
+target = "docs/de/requirements/user-policies.md#ak-fm-pol-10-3"
+
+[[spec]]
+level = "MUST"
+quote = '''
+THEN lehnt Synapse das Event ab
+'''
+
+[[spec]]
+level = "MUST"
+quote = '''
+AND die Einstellung des Raums bleibt unverändert
+'''

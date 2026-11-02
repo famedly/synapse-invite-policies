@@ -1,9 +1,9 @@
-# Synapse Invite Policies
+# Synapse User Policies
 
-[![PyPI - Version](https://img.shields.io/pypi/v/synapse-invite-policies.svg)](https://pypi.org/project/synapse-invite-policies)
-[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/synapse-invite-policies.svg)](https://pypi.org/project/synapse-invite-policies)
+[![PyPI - Version](https://img.shields.io/pypi/v/synapse-user-policies.svg)](https://pypi.org/project/synapse-user-policies)
+[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/synapse-user-policies.svg)](https://pypi.org/project/synapse-user-policies)
 
-Synapse Invite Policies is a synapse module to restrict invites on a homeserver. Currently this only supports restricting all outgoing invites.
+Synapse User Policies is a synapse module which restricts which user types may perform which actions on a homeserver. Work in progress.
 
 ---
 
@@ -20,33 +20,22 @@ Synapse Invite Policies is a synapse module to restrict invites on a homeserver.
 **TODO**: requires publishing on pypi.
 
 ```console
-pip install synapse-invite-policies
+pip install synapse-user-policies
 ```
 
 ## Configuration
 
 Here are the available configuration options:
 
-```yaml
-# the outer modules section is just provided for completeness, the config block is the actual module config.
-modules:
-  - module: "synapse_invite_policies.InvitePolicies"
-    config:
-      # Block all invites sent by local users
-      block_all_outgoing_invites: true
-```
+Configuration is not implemented yet.
 
 ## Testing
 
-The tests uses twisted's testing framework trial, with the development
-enviroment managed by hatch. Running the tests and generating a coverage report
-can be done like this:
-
 ```console
-hatch run cov
+uv run --python 3.12 python -m unittest discover -s tests -v
 ```
 
 ## License
 
-`synapse-invite-policies` is distributed under the terms of the
+`synapse-user-policies` is distributed under the terms of the
 [AGPL-3.0](https://spdx.org/licenses/AGPL-3.0-only.html) license.

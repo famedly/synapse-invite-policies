@@ -1,0 +1,13 @@
+target = "docs/de/requirements/user-policies.md#ak-fm-pol-3-2"
+
+[[spec]]
+level = "MUST"
+quote = '''
+THEN antwortet Synapse mit 403
+'''
+
+[[spec]]
+level = "MUST"
+quote = '''
+AND der andere Nutzer erhält keine Einladung
+'''

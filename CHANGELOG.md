@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Miscellaneous Tasks
+
+- [**breaking**] Rename to synapse-user-policies (package `synapse_user_policies`, class `UserPolicies`)
+- [**breaking**] Remove the option `block_all_outgoing_invites` and the package `synapse_invite_policies` (never published)
+- Replace hatch with uv for tests, vendor requirements, add Duvet
+
 ## [0.3.2] - 2022-11-24
 
 ### Bug Fixes

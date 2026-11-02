@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "synapse-invite-policies"
-description = 'Synapse module which allows restricting invite permissions'
+name = "synapse-user-policies"
+description = 'Synapse module which restricts which user types may perform which actions'
 readme = "README.md"
 requires-python = ">=3.10.0,<4.0.0"
 license = "AGPL-3.0-only"
@@ -24,31 +24,19 @@ classifiers = [
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
-dependencies = ["twisted"]
+dependencies = []
 version = "0.3.2"
 
 [project.urls]
-Documentation = "https://github.com/famedly/synapse-invite-policies#synapse-invite-policies"
-Issues = "https://github.com/famedly/synapse-invite-policies/-/issues"
-Source = "https://github.com/famedly/synapse-invite-policies/"
+Documentation = "https://github.com/famedly/synapse-user-policies#synapse-user-policies"
+Issues = "https://github.com/famedly/synapse-user-policies/-/issues"
+Source = "https://github.com/famedly/synapse-user-policies/"
 
-[tool.hatch.envs.default]
-dependencies = [
-  "black",
-  "pytest",
-  "pytest-cov",
-  "mock",
-  "matrix-synapse"
-]
-[tool.hatch.envs.default.scripts]
-cov = "pytest --cov-report=term-missing --cov-config=pyproject.toml --cov=synapse_invite_policies --cov=tests"
-format = "black ."
-# For CI use
-head-cov = "pytest --cov-report=lcov:../head.lcov --cov-config=pyproject.toml --cov=synapse_invite_policies --cov=tests"
-base-cov = "pytest --cov-report=lcov:../base.lcov --cov-config=pyproject.toml --cov=synapse_invite_policies --cov=tests"
+[dependency-groups]
+dev = ["matrix-synapse==1.155.0"]
 
-[tool.hatch.envs.ci.scripts]
-format = "black --check ."
+[tool.hatch.build.targets.wheel]
+packages = ["synapse_user_policies"]
 
 [tool.coverage.run]
 branch = true

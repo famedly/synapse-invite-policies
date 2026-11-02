@@ -1,0 +1,7 @@
+target = "docs/de/requirements/user-policies.md#fm-pol-6"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Enthält die Konfiguration eine unbekannte Aktion, einen unbekannten Schlüssel oder einen Wert vom falschen Typ, startet Synapse nicht.
+'''

@@ -1,0 +1,7 @@
+target = "docs/de/requirements/user-policies.md#ak-fm-pol-11-2"
+
+[[spec]]
+level = "MUST"
+quote = '''
+THEN erhält der zweite Bot die Einladung
+'''

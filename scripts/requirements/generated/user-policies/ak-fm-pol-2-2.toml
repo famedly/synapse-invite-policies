@@ -1,0 +1,7 @@
+target = "docs/de/requirements/user-policies.md#ak-fm-pol-2-2"
+
+[[spec]]
+level = "MUST"
+quote = '''
+THEN entsteht der Raum
+'''

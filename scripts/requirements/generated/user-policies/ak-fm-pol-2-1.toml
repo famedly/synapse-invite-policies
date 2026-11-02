@@ -1,0 +1,13 @@
+target = "docs/de/requirements/user-policies.md#ak-fm-pol-2-1"
+
+[[spec]]
+level = "MUST"
+quote = '''
+THEN antwortet Synapse mit 403 und M_FORBIDDEN
+'''
+
+[[spec]]
+level = "MUST"
+quote = '''
+AND es entsteht kein Raum
+'''

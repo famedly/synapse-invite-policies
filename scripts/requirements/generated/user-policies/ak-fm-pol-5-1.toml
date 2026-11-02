@@ -1,0 +1,13 @@
+target = "docs/de/requirements/user-policies.md#ak-fm-pol-5-1"
+
+[[spec]]
+level = "MUST"
+quote = '''
+THEN antwortet Synapse mit 403
+'''
+
+[[spec]]
+level = "MUST"
+quote = '''
+AND der Alias existiert nicht
+'''

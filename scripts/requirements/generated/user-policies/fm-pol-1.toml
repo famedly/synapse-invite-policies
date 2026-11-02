@@ -1,0 +1,13 @@
+target = "docs/de/requirements/user-policies.md#fm-pol-1"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Das Modul bestimmt die Rechte eines Nutzers ausschließlich über das Synapse-Feld user_type seines Accounts.
+'''
+
+[[spec]]
+level = "MUST"
+quote = '''
+Ein Account ohne user_type gilt als Typ default.
+'''
