@@ -27,11 +27,11 @@ func TestBotGuardrails(t *testing.T) {
 			botCreateRoomBody(map[string]any{"preset": "public_chat"})))
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-1
 		//= type=test
-		//# antwortet Synapse mit 403
+		//# THEN antwortet Synapse mit 403
 		mustForbidden(t, res)
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-1
 		//= type=test
-		//# es entsteht kein Raum
+		//# AND es entsteht kein Raum
 		if got := joinedCount(); got != n {
 			t.Fatalf("joined rooms %d -> %d", n, got)
 		}
@@ -43,11 +43,11 @@ func TestBotGuardrails(t *testing.T) {
 			map[string]any{"preset": "private_chat"}))
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-2
 		//= type=test
-		//# antwortet Synapse mit 403
+		//# THEN antwortet Synapse mit 403
 		mustForbidden(t, res)
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-10-2
 		//= type=test
-		//# es entsteht kein Raum
+		//# AND es entsteht kein Raum
 		if got := joinedCount(); got != n {
 			t.Fatalf("joined rooms %d -> %d", n, got)
 		}
@@ -64,13 +64,13 @@ func TestBotGuardrails(t *testing.T) {
 				client.WithJSONBody(t, map[string]any{c.key: c.bad}))
 			//= docs/de/requirements/user-policies.md#ak-fm-pol-10-3
 			//= type=test
-			//# lehnt Synapse das Event ab
+			//# THEN lehnt Synapse das Event ab
 			if res.StatusCode < 400 {
 				t.Fatalf("%s=%s accepted with %d", c.typ, c.bad, res.StatusCode)
 			}
 			//= docs/de/requirements/user-policies.md#ak-fm-pol-10-3
 			//= type=test
-			//# die Einstellung des Raums bleibt unverändert
+			//# AND die Einstellung des Raums bleibt unverändert
 			must.MatchResponse(t, bot.Do(t, "GET", csapi("rooms", roomID, "state", c.typ, "")), match.HTTPResponse{
 				JSON: []match.JSON{match.JSONKeyEqual(c.key, c.old)},
 			})

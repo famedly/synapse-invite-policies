@@ -9,7 +9,7 @@ Ein Synapse-Modul, das einschränkt, welche Nutzertypen (Synapse-`user_type`, `d
 
 ## Warnung: Server-Admins
 
-Synapse überspringt Spam-Checker-Callbacks für Server-Admins. Bots dürfen deshalb **nie** Server-Admins sein, sonst gelten die Aktions-Richtlinien nicht für sie. (Die Raum-Leitplanken gelten auch für Admins.)
+Synapse überspringt Spam-Checker-Callbacks für Server-Admins. Bots dürfen deshalb **nie** Server-Admins sein, sonst gelten die Aktions-Richtlinien nicht für sie. Das gilt auch für die Obergrenze `max_default_members_per_room` (geprüft in `user_may_invite`), die für Admins übersprungen wird. Die Raum-Leitplanken gelten auch für Admins.
 
 ## Warnung: Server Notices
 
@@ -17,10 +17,10 @@ Server Notices erzeugen unverschlüsselte Räume und sind daher mit den Leitplan
 
 ## Installation
 
-Entweder von PyPI:
+Das Paket ist noch nicht auf PyPI veröffentlicht; bis dahin aus git installieren:
 
 ```console
-pip install synapse-user-policies
+pip install git+https://github.com/famedly/synapse-user-policies
 ```
 
 oder das Verzeichnis `synapse_user_policies/` als einfache Dateien im `PYTHONPATH` von Synapse ausliefern (z. B. als Kubernetes-ConfigMap eingehängt). Das Modul hat keine Abhängigkeiten außer Synapse und der Standardbibliothek.
@@ -42,8 +42,8 @@ modules:
 | --- | --- | --- |
 | `allow` | siehe unten | Abbildung von Aktion auf die Liste der Nutzertypen, die sie ausführen dürfen. Nur die genannten Aktionen werden ersetzt, die übrigen behalten ihren Standard. Eine Aktion, die in der wirksamen Abbildung fehlt, ist für alle verboten. |
 | `always_allowed_state_events` | `[]` | State-Event-Typen, die `send_state_event` immer erlaubt. |
-| `alias_pattern` | `null` | Regulärer Ausdruck, dem Raum-Aliase entsprechen müssen (gilt, wenn `create_room_alias` erlaubt ist); `null` heißt keine Einschränkung. |
-| `max_default_members_per_room` | `1` | Maximale Zahl eingeladener oder beigetretener `default`-Nutzer pro Raum (Ganzzahl >= 1; Bots zählen nicht). |
+| `alias_pattern` | `null` | Regulärer Ausdruck, dem Raum-Aliase entsprechen müssen ab dem Anfang des Alias geprüft (`re.match`; gilt, wenn `create_room_alias` erlaubt ist); `null` heißt keine Einschränkung. |
+| `max_default_members_per_room` | `1` | Maximale Zahl eingeladener oder beigetretener `default`-Nutzer pro Raum (Ganzzahl >= 1). Gezählt werden nur Nutzer ohne `user_type` (und unbekannte Nutzer); Nutzer mit irgendeinem `user_type`, z. B. Bots, zählen nicht.. |
 
 Standard-`allow`:
 

@@ -1,6 +1,9 @@
 import ast
 import sys
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    tomllib = None
 import unittest
 from pathlib import Path
 
@@ -26,5 +29,7 @@ class NoDependenciesTest(unittest.TestCase):
                         top in sys.stdlib_module_names or top.startswith("synapse"),
                         f"{path.name} imports non-stdlib {name}",
                     )
+        if tomllib is None:
+            self.skipTest("tomllib needs Python 3.11+, pyproject check skipped")
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
         self.assertEqual(project["dependencies"], [])

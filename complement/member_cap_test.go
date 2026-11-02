@@ -20,11 +20,11 @@ func TestMemberCap(t *testing.T) {
 			client.WithJSONBody(t, map[string]any{"user_id": second.UserID}))
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-1
 		//= type=test
-		//# antwortet Synapse mit 403
+		//# THEN antwortet Synapse mit 403
 		mustForbidden(t, res)
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-1
 		//= type=test
-		//# der zweite Nutzer erhält keine Einladung
+		//# AND der zweite Nutzer erhält keine Einladung
 		if n := pendingInvites(t, second); n != 0 {
 			t.Fatalf("second user has %d invites", n)
 		}
@@ -36,7 +36,7 @@ func TestMemberCap(t *testing.T) {
 		bot.MustInviteRoom(t, roomID, bot2.UserID)
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-2
 		//= type=test
-		//# erhält der zweite Bot die Einladung
+		//# THEN erhält der zweite Bot die Einladung
 		if n := pendingInvites(t, bot2); n != 1 {
 			t.Fatalf("second bot has %d invites", n)
 		}

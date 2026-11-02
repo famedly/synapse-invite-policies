@@ -9,7 +9,7 @@ A Synapse module that restricts which user types (Synapse `user_type`, `default`
 
 ## Warning: server admins
 
-Synapse skips spam-checker callbacks for server admins. Bots must therefore **never** be server admins, otherwise the action policies do not apply to them. (The room guardrails are enforced for admins as well.)
+Synapse skips spam-checker callbacks for server admins. Bots must therefore **never** be server admins, otherwise the action policies do not apply to them. This also applies to the `max_default_members_per_room` cap (enforced in `user_may_invite`), which is skipped for admins. The room guardrails are enforced for admins as well.
 
 ## Warning: server notices
 
@@ -17,10 +17,10 @@ Server notices create unencrypted rooms and are therefore incompatible with the 
 
 ## Installation
 
-Either install from PyPI:
+The package is not published on PyPI yet; until then install from git:
 
 ```console
-pip install synapse-user-policies
+pip install git+https://github.com/famedly/synapse-user-policies
 ```
 
 or ship the package directory `synapse_user_policies/` as plain files on Synapse's `PYTHONPATH` (for example mounted from a Kubernetes ConfigMap). The module has no dependencies besides Synapse and the standard library.
@@ -42,8 +42,8 @@ modules:
 | --- | --- | --- |
 | `allow` | see below | Map from action to the list of user types allowed to perform it. Only the actions you name are replaced; the others keep their defaults. An action missing from the effective map is forbidden for everyone. |
 | `always_allowed_state_events` | `[]` | State event types that `send_state_event` always permits. |
-| `alias_pattern` | `null` | Regular expression that room aliases must match (applies when `create_room_alias` is allowed); `null` means no restriction. |
-| `max_default_members_per_room` | `1` | Maximum number of invited or joined `default` users per room (integer >= 1; bots are not counted). |
+| `alias_pattern` | `null` | Regular expression that room aliases must match matched from the start of the alias (`re.match`; applies when `create_room_alias` is allowed); `null` means no restriction. |
+| `max_default_members_per_room` | `1` | Maximum number of invited or joined `default` users per room (integer >= 1). Only users without `user_type` (and unknown users) are counted; users with any `user_type`, such as bots, are not.. |
 
 Default `allow`:
 
