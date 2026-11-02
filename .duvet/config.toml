@@ -4,11 +4,11 @@
 # One pattern per directory so annotations are not counted twice.
 [[source]]
 pattern = "synapse_user_policies/**/*.py"
-comment-style = { meta = "#=", content = "##" }
+comment-style = { meta = "##=", content = "##" }
 
 [[source]]
 pattern = "tests/**/*.py"
-comment-style = { meta = "#=", content = "##" }
+comment-style = { meta = "##=", content = "##" }
 
 [[source]]
 pattern = "complement/**/*.go"

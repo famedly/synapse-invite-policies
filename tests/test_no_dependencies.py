@@ -1,5 +1,6 @@
 import ast
 import sys
+
 try:
     import tomllib
 except ModuleNotFoundError:  # Python 3.10
@@ -11,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class NoDependenciesTest(unittest.TestCase):
-    #= docs/de/requirements/user-policies.md#fm-pol-20
-    #= type=test
+    ##= docs/de/requirements/user-policies.md#fm-pol-20
+    ##= type=test
     ## Das Modul braucht zur Laufzeit keine Python-Pakete außer Synapse und der Standardbibliothek.
     def test_no_dependencies(self):
         for path in (ROOT / "synapse_user_policies").rglob("*.py"):

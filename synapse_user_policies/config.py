@@ -1,6 +1,6 @@
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping, Optional
 
 from synapse.module_api.errors import ConfigError
 
@@ -14,9 +14,9 @@ ACTIONS = (
     "join_uninvited_room",
 )
 
-#= docs/de/requirements/user-policies.md#fm-pol-5
+##= docs/de/requirements/user-policies.md#fm-pol-5
 ## Ohne eigene Angabe erlaubt allow die Aktionen create_room, invite, invite_3pid, send_state_event und join_uninvited_room nur dem Typ bot.
-#= docs/de/requirements/user-policies.md#fm-pol-5
+##= docs/de/requirements/user-policies.md#fm-pol-5
 ## Ohne eigene Angabe erlaubt allow die Aktionen create_room_alias und publish_room keinem Nutzertyp.
 _DEFAULT_ALLOW = {
     "create_room": ["bot"],
@@ -28,14 +28,19 @@ _DEFAULT_ALLOW = {
     "publish_room": [],
 }
 
-_KEYS = {"allow", "always_allowed_state_events", "alias_pattern", "max_default_members_per_room"}
+_KEYS = {
+    "allow",
+    "always_allowed_state_events",
+    "alias_pattern",
+    "max_default_members_per_room",
+}
 
 
 @dataclass(frozen=True)
 class Config:
     allow: Mapping[str, frozenset]
     always_allowed_state_events: frozenset
-    alias_pattern: Optional[re.Pattern]
+    alias_pattern: re.Pattern | None
     max_default_members_per_room: int
 
 
@@ -45,7 +50,7 @@ def _str_list(value, what: str) -> frozenset:
     return frozenset(value)
 
 
-#= docs/de/requirements/user-policies.md#fm-pol-6
+##= docs/de/requirements/user-policies.md#fm-pol-6
 ## Enthält die Konfiguration eine unbekannte Aktion, einen unbekannten Schlüssel oder einen Wert vom falschen Typ, startet Synapse nicht.
 def parse_config(raw: dict) -> Config:
     if not isinstance(raw, dict):
@@ -63,7 +68,9 @@ def parse_config(raw: dict) -> Config:
     for action, types in user_allow.items():
         allow[action] = _str_list(types, f"allow.{action}")
 
-    events = _str_list(raw.get("always_allowed_state_events", []), "always_allowed_state_events")
+    events = _str_list(
+        raw.get("always_allowed_state_events", []), "always_allowed_state_events"
+    )
 
     pattern = raw.get("alias_pattern")
     if pattern is not None:
@@ -75,15 +82,19 @@ def parse_config(raw: dict) -> Config:
             raise ConfigError(f"alias_pattern is not a valid regex: {e}")
 
     max_members = raw.get("max_default_members_per_room", 1)
-    if isinstance(max_members, bool) or not isinstance(max_members, int) or max_members < 1:
+    if (
+        isinstance(max_members, bool)
+        or not isinstance(max_members, int)
+        or max_members < 1
+    ):
         raise ConfigError("max_default_members_per_room must be an integer >= 1")
 
     return Config(allow, events, pattern, max_members)
 
 
-#= docs/de/requirements/user-policies.md#fm-pol-2
+##= docs/de/requirements/user-policies.md#fm-pol-2
 ## Eine Aktion ist nur den Nutzertypen erlaubt, die in der Konfiguration allow für diese Aktion aufgeführt sind.
-#= docs/de/requirements/user-policies.md#fm-pol-2
+##= docs/de/requirements/user-policies.md#fm-pol-2
 ## Fehlt eine Aktion in allow, ist sie für alle Nutzertypen verboten.
-def allowed(config: Config, action: str, user_type: Optional[str]) -> bool:
+def allowed(config: Config, action: str, user_type: str | None) -> bool:
     return (user_type or "default") in config.allow.get(action, frozenset())
