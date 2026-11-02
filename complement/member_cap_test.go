@@ -1,0 +1,44 @@
+package complement_test
+
+import (
+	"testing"
+
+	"github.com/matrix-org/complement"
+	"github.com/matrix-org/complement/client"
+)
+
+func TestMemberCap(t *testing.T) {
+	d := complement.Deploy(t, 1)
+	defer d.Destroy(t)
+	bot := newBot(t, d)
+
+	t.Run("AK-FM-POL-11.1", func(t *testing.T) {
+		first, second := newDefaultUser(t, d), newDefaultUser(t, d)
+		roomID := botCreateRoom(t, bot, nil)
+		bot.MustInviteRoom(t, roomID, first.UserID)
+		res := bot.Do(t, "POST", csapi("rooms", roomID, "invite"),
+			client.WithJSONBody(t, map[string]any{"user_id": second.UserID}))
+		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-1
+		//= type=test
+		//# antwortet Synapse mit 403
+		mustForbidden(t, res)
+		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-1
+		//= type=test
+		//# der zweite Nutzer erhält keine Einladung
+		if n := pendingInvites(t, second); n != 0 {
+			t.Fatalf("second user has %d invites", n)
+		}
+	})
+
+	t.Run("AK-FM-POL-11.2", func(t *testing.T) {
+		user, bot2 := newDefaultUser(t, d), newBot(t, d)
+		roomID := memberRoom(t, bot, user)
+		bot.MustInviteRoom(t, roomID, bot2.UserID)
+		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-2
+		//= type=test
+		//# erhält der zweite Bot die Einladung
+		if n := pendingInvites(t, bot2); n != 1 {
+			t.Fatalf("second bot has %d invites", n)
+		}
+	})
+}
