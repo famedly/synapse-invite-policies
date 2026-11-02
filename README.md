@@ -3,8 +3,6 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synapse-user-policies.svg)](https://pypi.org/project/synapse-user-policies)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/synapse-user-policies.svg)](https://pypi.org/project/synapse-user-policies)
 
-Deutsche Version: [README.de.md](README.de.md)
-
 A Synapse module that restricts which user types (Synapse `user_type`, `default` if unset) may perform which actions, and enforces room guardrails for everyone: rooms are invite-only, never world-readable, never open to guests, and encrypted from creation.
 
 ## Warning: server admins
@@ -32,7 +30,7 @@ modules:
   - module: synapse_user_policies.UserPolicies
     config:
       allow:
-        # Defaults, shown for reference. Adding `default` to an action re-opens it for pregnant women.
+        # Defaults, shown for reference. Adding `default` to an action re-opens it for users.
         create_room: [bot]
         invite: [bot]
         invite_3pid: [bot]
@@ -86,7 +84,7 @@ duvet report --ci   # fails if citations break or coverage differs from the comm
 
 ## Requirements
 
-The requirements in `docs/de/requirements/` and `scripts/requirements/generated/` are vendored from the central spec repository via `scripts/sync-requirements.sh` and must not be edited here.
+The requirements are specified in [docs/requirements/user-policies.md](docs/requirements/user-policies.md) and traced to code and tests with Duvet.
 
 ## License
 

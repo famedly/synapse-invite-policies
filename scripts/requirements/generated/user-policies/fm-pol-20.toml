@@ -1,7 +1,0 @@
-target = "docs/de/requirements/user-policies.md#fm-pol-20"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Das Modul braucht zur Laufzeit keine Python-Pakete außer Synapse und der Standardbibliothek.
-'''

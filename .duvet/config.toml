@@ -1,6 +1,5 @@
 '$schema' = "https://awslabs.github.io/duvet/config/v0.4.0.json"
 
-# Requirements are vendored from ehex by scripts/sync-requirements.sh.
 # One pattern per directory so annotations are not counted twice.
 [[source]]
 pattern = "synapse_user_policies/**/*.py"
@@ -14,11 +13,8 @@ comment-style = { meta = "##=", content = "##" }
 pattern = "complement/**/*.go"
 
 [[specification]]
-source = "docs/de/requirements/user-policies.md"
+source = "docs/requirements/user-policies.md"
 format = "markdown"
-
-[[requirement]]
-pattern = "scripts/requirements/generated/**/*.toml"
 
 [report.html]
 enabled = true

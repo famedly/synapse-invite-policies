@@ -9,3 +9,4 @@ base.lcov
 head.lcov
 .superpowers/
 .duvet/reports/
+.duvet/requirements/

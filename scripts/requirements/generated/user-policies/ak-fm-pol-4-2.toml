@@ -1,7 +1,0 @@
-target = "docs/de/requirements/user-policies.md#ak-fm-pol-4-2"
-
-[[spec]]
-level = "MUST"
-quote = '''
-THEN antwortet Synapse jeweils mit 200
-'''

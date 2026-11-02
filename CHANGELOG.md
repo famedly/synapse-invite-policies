@@ -9,13 +9,13 @@ All notable changes to this project will be documented in this file.
 - Role-based action policies: `allow` maps the actions `create_room`, `invite`, `invite_3pid`, `create_room_alias`, `publish_room`, `send_state_event` and `join_uninvited_room` to user types
 - Room guardrails for all users: invite-only, no `world_readable`, no guest access, encrypted from creation
 - Options `always_allowed_state_events`, `alias_pattern`, `max_default_members_per_room`
-- Complement tests, Duvet requirement coverage, German and English README
+- Complement tests, Duvet requirement coverage
 
 ### Miscellaneous Tasks
 
 - [**breaking**] Rename to synapse-user-policies (package `synapse_user_policies`, class `UserPolicies`)
 - [**breaking**] Remove the option `block_all_outgoing_invites` and the package `synapse_invite_policies` (never published)
-- Replace hatch with uv for tests, vendor requirements, add Duvet
+- Replace hatch with uv for tests, add Duvet
 
 ## [0.3.2] - 2022-11-24
 

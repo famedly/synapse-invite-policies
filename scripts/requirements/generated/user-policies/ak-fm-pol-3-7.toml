@@ -1,7 +1,0 @@
-target = "docs/de/requirements/user-policies.md#ak-fm-pol-3-7"
-
-[[spec]]
-level = "MUST"
-quote = '''
-THEN antwortet Synapse mit 403
-'''

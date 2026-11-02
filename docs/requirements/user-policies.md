@@ -1,0 +1,313 @@
+# Synapse module synapse-user-policies
+
+## Goal
+
+### US-POL-1
+
+Title: Only bots act, users consume
+
+As the operator of a locked homeserver, I want only bots to create rooms and invite, so that users cannot discover or contact each other.
+
+## Rights by user type
+
+### FM-POL-1
+
+Title: User type as the only source of rights
+
+The module MUST determine a user's rights exclusively from the Synapse field user_type of their account.
+
+An account without user_type MUST count as type default.
+
+Note: For some actions, Synapse does not check server admins via modules, so bots have to be ordinary accounts, never server admins.
+
+### FM-POL-2
+
+Title: Fail-closed
+
+An action MUST be allowed only for the user types listed for this action in the configuration allow.
+
+If an action is missing from allow, it MUST be forbidden for all user types.
+
+If the module cannot determine the user type of an account, it MUST reject the action.
+
+If the module rejects an action, Synapse MUST respond with 403 and the error code M_FORBIDDEN.
+
+### AK-FM-POL-2.1
+
+Title: A regular user cannot create a room
+
+GIVEN allow.create_room contains only bot
+
+WHEN a user of type default calls createRoom
+
+THEN Synapse MUST respond with 403 and M_FORBIDDEN
+
+AND no room MUST be created
+
+### AK-FM-POL-2.2
+
+Title: A bot can create a room
+
+GIVEN allow.create_room contains bot
+
+WHEN a user of type bot calls createRoom with join rule invite and encryption
+
+THEN the room MUST be created
+
+### FM-POL-3
+
+Title: Checked actions
+
+The module MUST check the action create_room when a room is created and when a room is upgraded.
+
+The module MUST check the action invite on every local invitation, including invitations in the invite field of createRoom and via the state endpoint with m.room.member.
+
+The module MUST check the action invite_3pid on invitations by email address or phone number.
+
+The module MUST check the action create_room_alias when an alias is created, including via room_alias_name in createRoom.
+
+The module MUST check the action publish_room when a room is published in the room directory.
+
+The module MUST check the action send_state_event on every PUT to a room's state endpoint.
+
+The module MUST check the action join_uninvited_room on every join to a room the user has not been invited to.
+
+### AK-FM-POL-3.1
+
+Title: Invitation via createRoom is rejected
+
+GIVEN allow.create_room and allow.invite contain only bot
+
+WHEN a user of type default calls createRoom with an MXID in the invite field
+
+THEN Synapse MUST respond with 403
+
+AND the invited user MUST NOT receive an invitation
+
+### AK-FM-POL-3.2
+
+Title: Invitation via the state endpoint is rejected
+
+GIVEN a user of type default is a member of a room
+
+AND allow.invite and allow.send_state_event contain only bot
+
+WHEN they send, via PUT to the state endpoint, an m.room.member with membership invite for another user
+
+THEN Synapse MUST respond with 403
+
+AND the other user MUST NOT receive an invitation
+
+### AK-FM-POL-3.3
+
+Title: Invitation via the invite endpoint is rejected
+
+GIVEN a user of type default is a member of a room
+
+WHEN they invite another user via the invite endpoint
+
+THEN Synapse MUST respond with 403
+
+### AK-FM-POL-3.4
+
+Title: Room upgrade is rejected
+
+GIVEN a user of type default is a member of a room
+
+WHEN they request an upgrade of the room
+
+THEN Synapse MUST respond with 403
+
+AND no new room MUST be created
+
+### AK-FM-POL-3.5
+
+Title: Joining without an invitation is rejected
+
+GIVEN a room to which a user of type default has not been invited
+
+WHEN this user tries to join the room
+
+THEN Synapse MUST respond with 403
+
+### AK-FM-POL-3.6
+
+Title: Changing power levels is rejected
+
+GIVEN a user of type default is a member of a room
+
+WHEN they change m.room.power_levels via the state endpoint
+
+THEN Synapse MUST respond with 403
+
+AND m.room.power_levels MUST remain unchanged
+
+### AK-FM-POL-3.7
+
+Title: Invitation by email is rejected
+
+GIVEN a user of type default is a member of a room
+
+WHEN they invite an email address to the room
+
+THEN Synapse MUST respond with 403
+
+### FM-POL-4
+
+Title: What remains allowed
+
+The module MUST NOT restrict login, logout, changing display name and avatar, accepting an invitation, reading and sending messages, or exchanging E2EE keys.
+
+### AK-FM-POL-4.1
+
+Title: A user can accept an invitation and write
+
+GIVEN a bot has invited a user of type default into a room
+
+WHEN the user accepts the invitation and sends a message
+
+THEN the user MUST be a member of the room
+
+AND the message MUST be in the room
+
+### AK-FM-POL-4.2
+
+Title: A user can change their profile
+
+GIVEN a user of type default
+
+WHEN they change their display name and their avatar
+
+THEN Synapse MUST respond with 200 in each case
+
+### FM-POL-5
+
+Title: Defaults
+
+Unless configured otherwise, allow MUST permit the actions create_room, invite, invite_3pid, send_state_event and join_uninvited_room only for type bot.
+
+Unless configured otherwise, allow MUST permit the actions create_room_alias and publish_room for no user type.
+
+### AK-FM-POL-5.1
+
+Title: Not even a bot can create an alias
+
+GIVEN the module runs with the defaults
+
+WHEN a user of type bot creates an alias, directly or via room_alias_name in createRoom
+
+THEN Synapse MUST respond with 403
+
+AND the alias MUST NOT exist
+
+### FM-POL-6
+
+Title: Invalid configuration
+
+If the configuration contains an unknown action, an unknown key or a value of the wrong type, Synapse MUST NOT start.
+
+## Room guardrails
+
+### FM-POL-10
+
+Title: Guardrails for every room
+
+The guardrails MUST apply to users of every type, including bot.
+
+The join rule of a room MUST always be invite.
+
+The history visibility of a room MUST NOT be world_readable.
+
+The guest access of a room MUST NOT be can_join.
+
+Every room MUST be encrypted from its creation.
+
+The module MUST reject every room creation and every event that would violate one of these conditions.
+
+### AK-FM-POL-10.1
+
+Title: A bot cannot create a public room
+
+WHEN a user of type bot calls createRoom with preset public_chat
+
+THEN Synapse MUST respond with 403
+
+AND no room MUST be created
+
+### AK-FM-POL-10.2
+
+Title: A bot cannot create an unencrypted room
+
+WHEN a user of type bot calls createRoom without m.room.encryption in initial_state
+
+THEN Synapse MUST respond with 403
+
+AND no room MUST be created
+
+### AK-FM-POL-10.3
+
+Title: A bot cannot open a room afterwards
+
+GIVEN a room with join rule invite that a bot has created
+
+WHEN the bot sets the join rule to public, the history visibility to world_readable or the guest access to can_join
+
+THEN Synapse MUST reject the event
+
+AND the room's setting MUST remain unchanged
+
+### FM-POL-11
+
+Title: At most one non-bot user per room
+
+The module MUST ensure that in a room at most as many users who are not of type bot have ever been invited or been members as max_default_members_per_room specifies.
+
+Unless configured otherwise, max_default_members_per_room MUST equal 1.
+
+Multiple users of type bot MUST be allowed in a room.
+
+Note: All users not of type bot count, including those who left the room or were banned.
+
+### AK-FM-POL-11.1
+
+Title: A second non-bot user in the room is rejected
+
+GIVEN a room in which a user of type default is already invited or a member
+
+WHEN a bot invites a second user of type default
+
+THEN Synapse MUST respond with 403
+
+AND the second user MUST NOT receive an invitation
+
+### AK-FM-POL-11.2
+
+Title: A second bot in the room is allowed
+
+GIVEN a room with a bot and a user of type default
+
+WHEN the bot invites a second bot
+
+THEN the second bot MUST receive the invitation
+
+### AK-FM-POL-11.3
+
+Title: The room of a non-bot user who left stays closed
+
+GIVEN a room that a user of type default has left
+
+WHEN a bot invites another user of type default
+
+THEN Synapse MUST respond with 403
+
+AND the other user MUST NOT receive an invitation
+
+## Delivery
+
+### FM-POL-20
+
+Title: No dependencies of its own
+
+At runtime, the module MUST NOT need Python packages other than Synapse and the standard library.
+
+Note: This way it can be delivered as plain files, for example via a ConfigMap.
