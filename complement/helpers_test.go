@@ -1,5 +1,8 @@
 package complement_test
 
+// Duvet citations (//=, //= type=test, //#) go inside the test function body: gofmt
+// rewrites doc comments to "// =", which duvet does not recognize.
+
 import (
 	"testing"
 

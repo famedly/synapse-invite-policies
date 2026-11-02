@@ -10,10 +10,10 @@ import (
 	"github.com/matrix-org/complement/must"
 )
 
-// = docs/de/requirements/user-policies.md#ak-fm-pol-2-1
-// = type=test
-// # antwortet Synapse mit 403 und M_FORBIDDEN
 func TestDefaultCannotCreateRoom(t *testing.T) {
+	//= docs/de/requirements/user-policies.md#ak-fm-pol-2-1
+	//= type=test
+	//# antwortet Synapse mit 403 und M_FORBIDDEN
 	d := complement.Deploy(t, 1)
 	defer d.Destroy(t)
 	user := newDefaultUser(t, d)
@@ -34,10 +34,10 @@ func TestDefaultCannotCreateRoom(t *testing.T) {
 	})
 }
 
-// = docs/de/requirements/user-policies.md#ak-fm-pol-2-2
-// = type=test
-// # entsteht der Raum
 func TestBotCanCreateRoom(t *testing.T) {
+	//= docs/de/requirements/user-policies.md#ak-fm-pol-2-2
+	//= type=test
+	//# entsteht der Raum
 	d := complement.Deploy(t, 1)
 	defer d.Destroy(t)
 	bot := newBot(t, d)
