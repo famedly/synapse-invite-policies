@@ -34,6 +34,20 @@ func memberRoom(t *testing.T, bot, user *client.CSAPI) string {
 	return roomID
 }
 
+// adminRoom is a member room where the bot has raised the default user to power level 150 (the tombstone level),
+// so Synapse itself would allow the user's request and only the module can reject it.
+func adminRoom(t *testing.T, bot, user *client.CSAPI) string {
+	t.Helper()
+	roomID := memberRoom(t, bot, user)
+	pl := bot.MustGetStateEventContent(t, roomID, "m.room.power_levels", "")
+	users := pl.Get("users").Value().(map[string]any)
+	users[user.UserID] = 150
+	body := pl.Value().(map[string]any)
+	body["users"] = users
+	bot.MustDo(t, "PUT", csapi("rooms", roomID, "state", "m.room.power_levels", ""), client.WithJSONBody(t, body))
+	return roomID
+}
+
 func TestRightsOfDefaultUser(t *testing.T) {
 	d := complement.Deploy(t, 1)
 	defer d.Destroy(t)
@@ -83,6 +97,7 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	})
 
 	t.Run("AK-FM-POL-3.4", func(t *testing.T) {
+		roomID := adminRoom(t, bot, user)
 		before := user.MustDo(t, "GET", csapi("joined_rooms"))
 		n := len(gjson.GetBytes(client.ParseJSON(t, before), "joined_rooms").Array())
 		res := user.Do(t, "POST", csapi("rooms", roomID, "upgrade"),
@@ -101,6 +116,7 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	})
 
 	t.Run("AK-FM-POL-3.5", func(t *testing.T) {
+		// Synapse also rejects joins to invite-only rooms natively, and the module forbids any other join rule, so no module-only scenario exists.
 		uninvited := botCreateRoom(t, bot, nil)
 		res := other.Do(t, "POST", csapi("join", uninvited))
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-5
@@ -110,9 +126,12 @@ func TestRightsOfDefaultUser(t *testing.T) {
 	})
 
 	t.Run("AK-FM-POL-3.6", func(t *testing.T) {
+		roomID := adminRoom(t, bot, user)
 		pl := bot.MustGetStateEventContent(t, roomID, "m.room.power_levels", "")
+		changed := pl.Value().(map[string]any)
+		changed["users"].(map[string]any)[other.UserID] = 50
 		res := user.Do(t, "PUT", csapi("rooms", roomID, "state", "m.room.power_levels", ""),
-			client.WithJSONBody(t, map[string]any{"users": map[string]any{user.UserID: 100}}))
+			client.WithJSONBody(t, changed))
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-6
 		//= type=test
 		//# antwortet Synapse mit 403
@@ -135,7 +154,10 @@ func TestRightsOfDefaultUser(t *testing.T) {
 		//= docs/de/requirements/user-policies.md#ak-fm-pol-3-7
 		//= type=test
 		//# antwortet Synapse mit 403
-		mustForbidden(t, res)
+		must.MatchResponse(t, res, match.HTTPResponse{
+			StatusCode: http.StatusForbidden,
+			JSON:       []match.JSON{match.JSONKeyEqual("errcode", "M_FORBIDDEN")},
+		})
 	})
 
 	t.Run("AK-FM-POL-4.1", func(t *testing.T) {
