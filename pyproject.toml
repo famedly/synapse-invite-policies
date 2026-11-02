@@ -18,9 +18,9 @@ authors = [
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
@@ -37,15 +37,3 @@ dev = ["matrix-synapse==1.155.0"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["synapse_user_policies"]
-
-[tool.coverage.run]
-branch = true
-parallel = true
-omit = []
-
-[tool.coverage.report]
-exclude_lines = [
-  "no cov",
-  "if __name__ == .__main__.:",
-  "if TYPE_CHECKING:",
-]

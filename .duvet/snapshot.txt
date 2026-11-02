@@ -1,0 +1,135 @@
+SPECIFICATION: [Synapse-Modul synapse-user-policies](docs/de/requirements/user-policies.md)
+  SECTION: [FM-POL-1](#fm-pol-1)
+    TEXT[!MUST,implementation,test]: Das Modul bestimmt die Rechte eines Nutzers ausschließlich über das Synapse-Feld user_type seines Accounts.
+    TEXT[!MUST,implementation,test]: Ein Account ohne user_type gilt als Typ default.
+
+  SECTION: [FM-POL-2](#fm-pol-2)
+    TEXT[!MUST,implementation,test]: Eine Aktion ist nur den Nutzertypen erlaubt, die in der Konfiguration allow für diese Aktion aufgeführt sind.
+    TEXT[!MUST,implementation,test]: Fehlt eine Aktion in allow, ist sie für alle Nutzertypen verboten.
+    TEXT[!MUST,implementation,test]: Kann das Modul den Nutzertyp eines Accounts nicht ermitteln, lehnt es die Aktion ab.
+    TEXT[!MUST,implementation,test]: Lehnt das Modul eine Aktion ab, antwortet Synapse mit 403 und dem Fehlercode M_FORBIDDEN.
+
+  SECTION: [AK-FM-POL-2.1](#ak-fm-pol-2-1)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403 und M_FORBIDDEN
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: es entsteht kein Raum
+
+  SECTION: [AK-FM-POL-2.2](#ak-fm-pol-2-2)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: entsteht der Raum
+
+  SECTION: [FM-POL-3](#fm-pol-3)
+    TEXT[!MUST,implementation,test]: Die Aktion create_room prüft das Modul beim Anlegen eines Raums und beim Upgrade eines Raums.
+    TEXT[!MUST,implementation,test]: Die Aktion invite prüft das Modul bei jeder lokalen Einladung, auch bei Einladungen im Feld invite von createRoom und über den State-Endpunkt mit m.room.member.
+    TEXT[!MUST,implementation,test]: Die Aktion invite_3pid prüft das Modul bei Einladungen über E-Mail-Adresse oder Telefonnummer.
+    TEXT[!MUST,implementation,test]: Die Aktion create_room_alias prüft das Modul beim Anlegen eines Alias, auch über room_alias_name in createRoom.
+    TEXT[!MUST,implementation,test]: Die Aktion publish_room prüft das Modul beim Veröffentlichen eines Raums im Raumverzeichnis.
+    TEXT[!MUST,implementation,test]: Die Aktion send_state_event prüft das Modul bei jedem PUT auf den State-Endpunkt eines Raums.
+    TEXT[!MUST,implementation,test]: Die Aktion join_uninvited_room prüft das Modul bei jedem Beitritt zu einem Raum, in den der Nutzer nicht eingeladen ist.
+
+  SECTION: [AK-FM-POL-3.1](#ak-fm-pol-3-1)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: der eingeladene Nutzer erhält keine Einladung
+
+  SECTION: [AK-FM-POL-3.2](#ak-fm-pol-3-2)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: der andere Nutzer erhält keine Einladung
+
+  SECTION: [AK-FM-POL-3.3](#ak-fm-pol-3-3)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+
+  SECTION: [AK-FM-POL-3.4](#ak-fm-pol-3-4)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: es entsteht kein neuer Raum
+
+  SECTION: [AK-FM-POL-3.5](#ak-fm-pol-3-5)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+
+  SECTION: [AK-FM-POL-3.6](#ak-fm-pol-3-6)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: m.room.power_levels bleibt unverändert
+
+  SECTION: [AK-FM-POL-3.7](#ak-fm-pol-3-7)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+
+  SECTION: [FM-POL-4](#fm-pol-4)
+    TEXT[!MUST,implementation,test]: Das Modul schränkt Login, Logout, das Ändern von Displayname und Avatar, das Annehmen einer Einladung, das Lesen und Senden von Nachrichten und den Austausch von E2EE-Schlüsseln nicht ein.
+
+  SECTION: [AK-FM-POL-4.1](#ak-fm-pol-4-1)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: ist der Nutzer Mitglied des Raums
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: die Nachricht steht im Raum
+
+  SECTION: [AK-FM-POL-4.2](#ak-fm-pol-4-2)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse jeweils mit 200
+
+  SECTION: [FM-POL-5](#fm-pol-5)
+    TEXT[!MUST,implementation,test]: Ohne eigene Angabe erlaubt allow die Aktionen create_room, invite, invite_3pid, send_state_event und join_uninvited_room nur dem Typ bot.
+    TEXT[!MUST,implementation,test]: Ohne eigene Angabe erlaubt allow die Aktionen create_room_alias und publish_room keinem Nutzertyp.
+
+  SECTION: [AK-FM-POL-5.1](#ak-fm-pol-5-1)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: der Alias existiert nicht
+
+  SECTION: [FM-POL-6](#fm-pol-6)
+    TEXT[!MUST,implementation,test]: Enthält die Konfiguration eine unbekannte Aktion, einen unbekannten Schlüssel oder einen Wert vom falschen Typ, startet Synapse nicht.
+
+  SECTION: [FM-POL-10](#fm-pol-10)
+    TEXT[!MUST,implementation,test]: Die Leitplanken gelten für Nutzer jedes Typs, auch für bot.
+    TEXT[!MUST,implementation,test]: Die Join-Rule eines Raums ist immer invite.
+    TEXT[!MUST,implementation,test]: Die History-Visibility eines Raums ist nie world_readable.
+    TEXT[!MUST,implementation,test]: Der Guest-Access eines Raums ist nie can_join.
+    TEXT[!MUST,implementation,test]: Jeder Raum ist ab seiner Erstellung verschlüsselt.
+    TEXT[!MUST,implementation,test]: Das Modul lehnt jede Erstellung eines Raums und jedes Event ab, das eine dieser Bedingungen verletzen würde.
+
+  SECTION: [AK-FM-POL-10.1](#ak-fm-pol-10-1)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: es entsteht kein Raum
+
+  SECTION: [AK-FM-POL-10.2](#ak-fm-pol-10-2)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: es entsteht kein Raum
+
+  SECTION: [AK-FM-POL-10.3](#ak-fm-pol-10-3)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: lehnt Synapse das Event ab
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: die Einstellung des Raums bleibt unverändert
+
+  SECTION: [FM-POL-11](#fm-pol-11)
+    TEXT[!MUST,implementation,test]: In einem Raum sind höchstens so viele Nutzer vom Typ default eingeladen oder Mitglied, wie max_default_members_per_room angibt.
+    TEXT[!MUST,implementation,test]: Ohne eigene Angabe ist max_default_members_per_room gleich 1.
+    TEXT[!MUST,implementation,test]: Mehrere Nutzer vom Typ bot in einem Raum sind erlaubt.
+
+  SECTION: [AK-FM-POL-11.1](#ak-fm-pol-11-1)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: antwortet Synapse mit 403
+    TEXT[!MUST]: AND
+    TEXT[!MUST,test]: der zweite Nutzer erhält keine Einladung
+
+  SECTION: [AK-FM-POL-11.2](#ak-fm-pol-11-2)
+    TEXT[!MUST]: THEN
+    TEXT[!MUST,test]: erhält der zweite Bot die Einladung
+
+  SECTION: [FM-POL-20](#fm-pol-20)
+    TEXT[!MUST,implementation,test]: Das Modul braucht zur Laufzeit keine Python-Pakete außer Synapse und der Standardbibliothek.

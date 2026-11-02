@@ -30,6 +30,19 @@ def event(event_type, content, is_state=True):
 class CheckCreateRoomTest(unittest.TestCase):
     #= docs/de/requirements/user-policies.md#fm-pol-10
     #= type=test
+    ## Die Join-Rule eines Raums ist immer invite.
+    #= docs/de/requirements/user-policies.md#fm-pol-10
+    #= type=test
+    ## Die History-Visibility eines Raums ist nie world_readable.
+    #= docs/de/requirements/user-policies.md#fm-pol-10
+    #= type=test
+    ## Der Guest-Access eines Raums ist nie can_join.
+    #= docs/de/requirements/user-policies.md#fm-pol-10
+    #= type=test
+    ## Jeder Raum ist ab seiner Erstellung verschlüsselt.
+    #= docs/de/requirements/user-policies.md#fm-pol-10
+    #= type=test
+    ## Das Modul lehnt jede Erstellung eines Raums und jedes Event ab, das eine dieser Bedingungen verletzen würde.
     def test_violations(self):
         cases = {
             "public visibility": request(visibility="public"),
@@ -59,6 +72,7 @@ class CheckCreateRoomTest(unittest.TestCase):
 class CallbackTest(unittest.IsolatedAsyncioTestCase):
     #= docs/de/requirements/user-policies.md#fm-pol-10
     #= type=test
+    ## Die Leitplanken gelten für Nutzer jedes Typs, auch für bot.
     async def test_applies_to_admins(self):
         with self.assertRaises(SynapseError) as cm:
             await policies().on_create_room(Mock(), {"preset": "public_chat"}, is_requester_admin=True)

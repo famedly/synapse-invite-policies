@@ -3,37 +3,83 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/synapse-user-policies.svg)](https://pypi.org/project/synapse-user-policies)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/synapse-user-policies.svg)](https://pypi.org/project/synapse-user-policies)
 
-Synapse User Policies is a synapse module which restricts which user types may perform which actions on a homeserver. Work in progress.
+Deutsche Version: [README.de.md](README.de.md)
 
----
+A Synapse module that restricts which user types (Synapse `user_type`, `default` if unset) may perform which actions, and enforces room guardrails for everyone: rooms are invite-only, never world-readable, never open to guests, and encrypted from creation.
 
-**Table of Contents**
+## Warning: server admins
 
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [Testing](#testing)
-- [License](#license)
+Synapse skips spam-checker callbacks for server admins. Bots must therefore **never** be server admins, otherwise the action policies do not apply to them. (The room guardrails are enforced for admins as well.)
+
+## Warning: server notices
+
+Server notices create unencrypted rooms and are therefore incompatible with the guardrails. Do not enable them.
 
 ## Installation
 
-**TODO**: requires publishing on pypi.
+Either install from PyPI:
 
 ```console
 pip install synapse-user-policies
 ```
 
+or ship the package directory `synapse_user_policies/` as plain files on Synapse's `PYTHONPATH` (for example mounted from a Kubernetes ConfigMap). The module has no dependencies besides Synapse and the standard library.
+
 ## Configuration
 
-Here are the available configuration options:
+```yaml
+modules:
+  - module: synapse_user_policies.UserPolicies
+    config:
+      allow:
+        invite: [bot, default]
+      always_allowed_state_events: []
+      alias_pattern: null
+      max_default_members_per_room: 1
+```
 
-Configuration is not implemented yet.
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `allow` | see below | Map from action to the list of user types allowed to perform it. Only the actions you name are replaced; the others keep their defaults. An action missing from the effective map is forbidden for everyone. |
+| `always_allowed_state_events` | `[]` | State event types that `send_state_event` always permits. |
+| `alias_pattern` | `null` | Regular expression that room aliases must match (applies when `create_room_alias` is allowed); `null` means no restriction. |
+| `max_default_members_per_room` | `1` | Maximum number of invited or joined `default` users per room (integer >= 1; bots are not counted). |
+
+Default `allow`:
+
+| Action | Allowed user types |
+| --- | --- |
+| `create_room` | `bot` |
+| `invite` | `bot` |
+| `invite_3pid` | `bot` |
+| `send_state_event` | `bot` |
+| `join_uninvited_room` | `bot` |
+| `create_room_alias` | none |
+| `publish_room` | none |
+
+User type `default` stands for accounts without `user_type`. Unknown actions, unknown keys or values of the wrong type prevent Synapse from starting. Rejected actions answer with 403 `M_FORBIDDEN`; if the user type cannot be determined the action is rejected.
+
+## Room guardrails
+
+Independent of user type (also for bots): join rule is always `invite`, history visibility is never `world_readable`, guest access is never `can_join` (`private_chat` rooms get `forbidden`), and every room is encrypted from creation. Violating room creations and events are rejected.
 
 ## Testing
 
 ```console
+# unit tests
 uv run --python 3.12 python -m unittest discover -s tests -v
+
+# Complement (needs Docker and Go)
+complement/run.sh
+
+# requirement coverage (needs duvet 0.4.3: cargo install duvet --version 0.4.3 --locked)
+duvet report        # writes .duvet/snapshot.txt
+duvet report --ci   # fails if citations break or coverage differs from the committed snapshot
 ```
+
+## Requirements
+
+The requirements in `docs/de/requirements/` and `scripts/requirements/generated/` are vendored from the central spec repository via `scripts/sync-requirements.sh` and must not be edited here.
 
 ## License
 

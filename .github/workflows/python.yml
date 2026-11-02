@@ -32,3 +32,28 @@ jobs:
 
       - name: Tests
         run: uv run --python 3.12 python -m unittest discover -s tests -v
+
+  duvet:
+    name: Requirement coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install duvet
+        run: cargo install duvet --version 0.4.3 --locked
+
+      - name: Duvet report
+        run: duvet report --ci
+
+  complement:
+    name: Complement
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: complement/go.mod
+
+      - name: Complement
+        run: complement/run.sh

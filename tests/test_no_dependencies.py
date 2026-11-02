@@ -1,0 +1,30 @@
+import ast
+import sys
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class NoDependenciesTest(unittest.TestCase):
+    #= docs/de/requirements/user-policies.md#fm-pol-20
+    #= type=test
+    ## Das Modul braucht zur Laufzeit keine Python-Pakete außer Synapse und der Standardbibliothek.
+    def test_no_dependencies(self):
+        for path in (ROOT / "synapse_user_policies").rglob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text())):
+                if isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                    names = [node.module]
+                else:
+                    continue
+                for name in names:
+                    top = name.split(".")[0]
+                    self.assertTrue(
+                        top in sys.stdlib_module_names or top.startswith("synapse"),
+                        f"{path.name} imports non-stdlib {name}",
+                    )
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+        self.assertEqual(project["dependencies"], [])
