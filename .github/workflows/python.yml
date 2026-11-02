@@ -16,17 +16,21 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@c8813ba1bc76ebf779b911ad8ffccbf2e449cb48
+        with:
+          python-version: "3.12"
+
+      - run: pip install uv
 
       - name: Formatting
-        uses: famedly/black@stable
+        uses: famedly/black@6af7d1109693c4ad3af08ecbc34649c232b47a6d
         with:
           options: "--check --verbose"
 
       - name: Lint
-        uses: chartboost/ruff-action@2bc585f1253832f5a5220d7fbf86976822116147
+        uses: chartboost/ruff-action@1ec810db51b3ebdd902c812e962d2f7aafe85fcf
         with:
           args: --target-version py312
 
@@ -37,10 +41,12 @@ jobs:
     name: Requirement coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
 
       - name: Install duvet
-        run: cargo install duvet --version 0.4.3 --locked
+        uses: taiki-e/cache-cargo-install-action@3d5e3efe44b020826abe522d18cb4457042280ef
+        with:
+          tool: duvet@0.4.3
 
       - name: Duvet report
         run: duvet report --ci
@@ -49,7 +55,7 @@ jobs:
     name: Complement
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
 
       - uses: actions/setup-go@v5
         with:
