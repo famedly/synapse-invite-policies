@@ -1,10 +1,11 @@
 from typing import Literal, Optional
 
 from synapse.module_api import NOT_SPAM, ModuleApi
-from synapse.module_api.errors import Codes
+from synapse.module_api.errors import Codes, SynapseError
 from synapse.types import JsonDict, RoomAlias
 
 from synapse_user_policies import config as cfg
+from synapse_user_policies.guardrails import check_create_room, state_event_violation
 
 
 class UserPolicies:
@@ -27,6 +28,23 @@ class UserPolicies:
             user_may_send_state_event=self.user_may_send_state_event,
             user_may_join_room=self.user_may_join_room,
         )
+        api.register_third_party_rules_callbacks(
+            check_event_allowed=self.check_event_allowed,
+            on_create_room=self.on_create_room,
+        )
+
+    #= docs/de/requirements/user-policies.md#fm-pol-10
+    ## Die Leitplanken gelten für Nutzer jedes Typs, auch für bot.
+    async def on_create_room(self, requester, request_content: JsonDict, is_requester_admin: bool) -> None:
+        # No user-type or admin check on purpose: guardrails apply to everyone.
+        reason = check_create_room(request_content)
+        if reason:
+            raise SynapseError(403, reason, Codes.FORBIDDEN)
+
+    async def check_event_allowed(self, event, state_events):
+        if event.is_state() and event.state_key == "" and state_event_violation(event.type, event.content):
+            return False, None
+        return True, None
 
     #= docs/de/requirements/user-policies.md#fm-pol-1
     ## Das Modul bestimmt die Rechte eines Nutzers ausschließlich über das Synapse-Feld user_type seines Accounts.
