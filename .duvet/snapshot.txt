@@ -92,7 +92,7 @@ SPECIFICATION: [Synapse-Modul synapse-user-policies](docs/de/requirements/user-p
     TEXT[!MUST,test]: AND die Einstellung des Raums bleibt unverändert
 
   SECTION: [FM-POL-11](#fm-pol-11)
-    TEXT[!MUST,implementation,test]: In einem Raum sind höchstens so viele Nutzer vom Typ default eingeladen oder Mitglied, wie max_default_members_per_room angibt.
+    TEXT[!MUST,implementation,test]: In einem Raum waren höchstens so viele Nutzer, die nicht vom Typ bot sind, jemals eingeladen oder Mitglied, wie max_default_members_per_room angibt.
     TEXT[!MUST,implementation,test]: Ohne eigene Angabe ist max_default_members_per_room gleich 1.
     TEXT[!MUST,implementation,test]: Mehrere Nutzer vom Typ bot in einem Raum sind erlaubt.
 
@@ -102,6 +102,10 @@ SPECIFICATION: [Synapse-Modul synapse-user-policies](docs/de/requirements/user-p
 
   SECTION: [AK-FM-POL-11.2](#ak-fm-pol-11-2)
     TEXT[!MUST,test]: THEN erhält der zweite Bot die Einladung
+
+  SECTION: [AK-FM-POL-11.3](#ak-fm-pol-11-3)
+    TEXT[!MUST,test]: THEN antwortet Synapse mit 403
+    TEXT[!MUST,test]: AND der andere Nutzer erhält keine Einladung
 
   SECTION: [FM-POL-20](#fm-pol-20)
     TEXT[!MUST,implementation,test]: Das Modul braucht zur Laufzeit keine Python-Pakete außer Synapse und der Standardbibliothek.

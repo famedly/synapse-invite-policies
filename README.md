@@ -32,7 +32,14 @@ modules:
   - module: synapse_user_policies.UserPolicies
     config:
       allow:
-        invite: [bot, default]
+        # Defaults, shown for reference. Adding `default` to an action re-opens it for pregnant women.
+        create_room: [bot]
+        invite: [bot]
+        invite_3pid: [bot]
+        send_state_event: [bot]
+        join_uninvited_room: [bot]
+        create_room_alias: []
+        publish_room: []
       always_allowed_state_events: []
       alias_pattern: null
       max_default_members_per_room: 1
@@ -42,8 +49,8 @@ modules:
 | --- | --- | --- |
 | `allow` | see below | Map from action to the list of user types allowed to perform it. Only the actions you name are replaced; the others keep their defaults. An action missing from the effective map is forbidden for everyone. |
 | `always_allowed_state_events` | `[]` | State event types that `send_state_event` always permits. |
-| `alias_pattern` | `null` | Regular expression that room aliases must match matched from the start of the alias (`re.match`; applies when `create_room_alias` is allowed); `null` means no restriction. |
-| `max_default_members_per_room` | `1` | Maximum number of invited or joined `default` users per room (integer >= 1). Only users without `user_type` (and unknown users) are counted; users with any `user_type`, such as bots, are not.. |
+| `alias_pattern` | `null` | Regular expression that room aliases must match, matched from the start of the alias (`re.match`; applies when `create_room_alias` is allowed); `null` means no restriction. |
+| `max_default_members_per_room` | `1` | Maximum number of non-bot users per room (integer >= 1). Every user of any type except `bot` (including `support` and unknown users) who was ever invited or a member counts, also if they left or were banned. Bots are not counted and are never blocked by the cap. |
 
 Default `allow`:
 

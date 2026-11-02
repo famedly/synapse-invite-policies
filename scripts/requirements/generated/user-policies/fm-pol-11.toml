@@ -3,7 +3,7 @@ target = "docs/de/requirements/user-policies.md#fm-pol-11"
 [[spec]]
 level = "MUST"
 quote = '''
-In einem Raum sind höchstens so viele Nutzer vom Typ default eingeladen oder Mitglied, wie max_default_members_per_room angibt.
+In einem Raum waren höchstens so viele Nutzer, die nicht vom Typ bot sind, jemals eingeladen oder Mitglied, wie max_default_members_per_room angibt.
 '''
 
 [[spec]]

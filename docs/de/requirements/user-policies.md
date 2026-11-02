@@ -333,8 +333,9 @@ AND die Einstellung des Raums bleibt unverändert
 - Titel: Höchstens eine Schwangere pro Raum
 - Komponente: synapse-user-policies
 - Bezug: US-POL-1
+- Änderung: 02.11.2026, Abschlussreview: zählt alle Nutzer ohne Typ bot und auch solche, die den Raum verlassen haben oder gebannt wurden
 
-In einem Raum sind höchstens so viele Nutzer vom Typ default eingeladen oder Mitglied, wie max_default_members_per_room angibt.
+In einem Raum waren höchstens so viele Nutzer, die nicht vom Typ bot sind, jemals eingeladen oder Mitglied, wie max_default_members_per_room angibt.
 
 Ohne eigene Angabe ist max_default_members_per_room gleich 1.
 
@@ -367,6 +368,21 @@ GIVEN ein Raum mit einem Bot und einem Nutzer vom Typ default
 WHEN der Bot einen zweiten Bot einlädt
 
 THEN erhält der zweite Bot die Einladung
+
+### AK-FM-POL-11.3
+
+- Art: AK
+- Titel: Raum einer ausgetretenen Schwangeren bleibt gesperrt
+- Komponente: synapse-user-policies
+- Bezug: FM-POL-11
+
+GIVEN ein Raum, den ein Nutzer vom Typ default verlassen hat
+
+WHEN ein Bot einen anderen Nutzer vom Typ default einlädt
+
+THEN antwortet Synapse mit 403
+
+AND der andere Nutzer erhält keine Einladung
 
 ## Auslieferung
 

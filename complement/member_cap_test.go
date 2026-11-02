@@ -41,4 +41,24 @@ func TestMemberCap(t *testing.T) {
 			t.Fatalf("second bot has %d invites", n)
 		}
 	})
+
+	t.Run("AK-FM-POL-11.3", func(t *testing.T) {
+		a, b := newDefaultUser(t, d), newDefaultUser(t, d)
+		roomID := botCreateRoom(t, bot, nil)
+		bot.MustInviteRoom(t, roomID, a.UserID)
+		a.MustJoinRoom(t, roomID, nil)
+		a.MustLeaveRoom(t, roomID)
+		res := bot.Do(t, "POST", csapi("rooms", roomID, "invite"),
+			client.WithJSONBody(t, map[string]any{"user_id": b.UserID}))
+		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-3
+		//= type=test
+		//# THEN antwortet Synapse mit 403
+		mustForbidden(t, res)
+		//= docs/de/requirements/user-policies.md#ak-fm-pol-11-3
+		//= type=test
+		//# AND der andere Nutzer erhält keine Einladung
+		if n := pendingInvites(t, b); n != 0 {
+			t.Fatalf("other user has %d invites", n)
+		}
+	})
 }

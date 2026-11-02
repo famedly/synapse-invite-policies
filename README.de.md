@@ -32,7 +32,14 @@ modules:
   - module: synapse_user_policies.UserPolicies
     config:
       allow:
-        invite: [bot, default]
+        # Standardwerte zur Orientierung. Wer `default` zu einer Aktion hinzufügt, öffnet sie wieder für Schwangere.
+        create_room: [bot]
+        invite: [bot]
+        invite_3pid: [bot]
+        send_state_event: [bot]
+        join_uninvited_room: [bot]
+        create_room_alias: []
+        publish_room: []
       always_allowed_state_events: []
       alias_pattern: null
       max_default_members_per_room: 1
@@ -42,8 +49,8 @@ modules:
 | --- | --- | --- |
 | `allow` | siehe unten | Abbildung von Aktion auf die Liste der Nutzertypen, die sie ausführen dürfen. Nur die genannten Aktionen werden ersetzt, die übrigen behalten ihren Standard. Eine Aktion, die in der wirksamen Abbildung fehlt, ist für alle verboten. |
 | `always_allowed_state_events` | `[]` | State-Event-Typen, die `send_state_event` immer erlaubt. |
-| `alias_pattern` | `null` | Regulärer Ausdruck, dem Raum-Aliase entsprechen müssen ab dem Anfang des Alias geprüft (`re.match`; gilt, wenn `create_room_alias` erlaubt ist); `null` heißt keine Einschränkung. |
-| `max_default_members_per_room` | `1` | Maximale Zahl eingeladener oder beigetretener `default`-Nutzer pro Raum (Ganzzahl >= 1). Gezählt werden nur Nutzer ohne `user_type` (und unbekannte Nutzer); Nutzer mit irgendeinem `user_type`, z. B. Bots, zählen nicht.. |
+| `alias_pattern` | `null` | Regulärer Ausdruck, dem Raum-Aliase entsprechen müssen, ab dem Anfang des Alias geprüft (`re.match`; gilt, wenn `create_room_alias` erlaubt ist); `null` heißt keine Einschränkung. |
+| `max_default_members_per_room` | `1` | Maximale Zahl von Nutzern ohne Typ `bot` pro Raum (Ganzzahl >= 1). Gezählt wird jeder Nutzer mit beliebigem Typ außer `bot` (auch `support` und unbekannte Nutzer), der je eingeladen oder Mitglied war, auch nach Austritt oder Bann. Bots zählen nicht und werden durch die Obergrenze nie blockiert. |
 
 Standard-`allow`:
 

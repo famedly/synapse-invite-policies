@@ -80,27 +80,28 @@ class UserPolicies:
             return verdict
         #= docs/de/requirements/user-policies.md#fm-pol-11
         ## Mehrere Nutzer vom Typ bot in einem Raum sind erlaubt.
-        # Unknown invitee counts as default (fail-closed).
+        # Unknown invitee counts as non-bot (fail-closed).
         _, invitee_type = await self._user_type(invitee)
-        if invitee_type is None and await self._default_member_count(room_id, exclude=invitee) >= (
+        if invitee_type != "bot" and await self._default_member_count(room_id, exclude=invitee) >= (
             self._config.max_default_members_per_room
         ):
             return Codes.FORBIDDEN
         return NOT_SPAM
 
     #= docs/de/requirements/user-policies.md#fm-pol-11
-    ## In einem Raum sind höchstens so viele Nutzer vom Typ default eingeladen oder Mitglied, wie max_default_members_per_room angibt.
+    ## In einem Raum waren höchstens so viele Nutzer, die nicht vom Typ bot sind, jemals eingeladen oder Mitglied, wie max_default_members_per_room angibt.
     #= docs/de/requirements/user-policies.md#fm-pol-11
     ## Ohne eigene Angabe ist max_default_members_per_room gleich 1.
     async def _default_member_count(self, room_id: str, exclude: Optional[str] = None) -> int:
+        # Counts every non-bot member entry of any membership (left and banned too).
         # exclude: the invitee, so re-inviting an existing member does not count them twice.
         state = await self._api.get_room_state(room_id, [("m.room.member", None)])
         count = 0
         for event in state.values():
-            if event.content.get("membership") not in ("invite", "join") or event.state_key == exclude:
+            if event.state_key == exclude:
                 continue
             _, user_type = await self._user_type(event.state_key)
-            count += user_type is None  # unknown userinfo also yields None
+            count += user_type != "bot"  # unknown userinfo also yields None
         return count
 
     #= docs/de/requirements/user-policies.md#fm-pol-3
