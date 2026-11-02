@@ -48,6 +48,9 @@ class RightsTest(unittest.IsolatedAsyncioTestCase):
     #= docs/de/requirements/user-policies.md#fm-pol-2
     #= type=test
     ## Fehlt eine Aktion in allow, ist sie für alle Nutzertypen verboten.
+    #= docs/de/requirements/user-policies.md#fm-pol-2
+    #= type=test
+    ## Lehnt das Modul eine Aktion ab, antwortet Synapse mit 403 und dem Fehlercode M_FORBIDDEN.
     async def test_default_denied(self):
         for name in CALLS:
             mod, _ = make(user_type=None)

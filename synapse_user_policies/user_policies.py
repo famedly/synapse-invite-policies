@@ -40,6 +40,8 @@ class UserPolicies:
 
     #= docs/de/requirements/user-policies.md#fm-pol-2
     ## Kann das Modul den Nutzertyp eines Accounts nicht ermitteln, lehnt es die Aktion ab.
+    #= docs/de/requirements/user-policies.md#fm-pol-2
+    ## Lehnt das Modul eine Aktion ab, antwortet Synapse mit 403 und dem Fehlercode M_FORBIDDEN.
     async def _gate(self, action: str, user_id: str) -> Literal["NOT_SPAM"] | Codes:
         found, user_type = await self._user_type(user_id)
         # Codes.FORBIDDEN is M_FORBIDDEN, which Synapse answers with 403.
