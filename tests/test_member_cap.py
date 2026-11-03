@@ -15,8 +15,9 @@ TYPES = {
 }
 
 
-def make(members, config=None):
-    """members: {user_id: membership}; user types from TYPES, others unknown."""
+def make(members, config=None, third_party=()):
+    """members: {user_id: membership}; user types from TYPES, others unknown.
+    third_party: state keys (tokens) of m.room.third_party_invite events."""
     api = Mock()
     api.get_userinfo_by_id = AsyncMock(
         side_effect=lambda u: Mock(user_type=TYPES[u]) if u in TYPES else None
@@ -26,12 +27,23 @@ def make(members, config=None):
             ("m.room.member", u): Mock(state_key=u, content={"membership": m})
             for u, m in members.items()
         }
+        | {
+            ("m.room.third_party_invite", t): Mock(state_key=t, content={})
+            for t in third_party
+        }
     )
     return UserPolicies(UserPolicies.parse_config(config or {}), api), api
 
 
 async def invite(mod, invitee):
     return await mod.user_may_invite("@bot:x", invitee, "!r:x")
+
+
+async def invite_3pid(mod):
+    return await mod.user_may_send_3pid_invite("@bot:x", "email", "a@b", "!r:x")
+
+
+ALLOW_3PID = {"allow": {"invite_3pid": ["bot"]}}
 
 
 class MemberCapTest(unittest.IsolatedAsyncioTestCase):
@@ -113,3 +125,21 @@ class MemberCapTest(unittest.IsolatedAsyncioTestCase):
             {"max_default_members_per_room": 2},
         )
         self.assertEqual(await invite(mod, "@berta:x"), Codes.FORBIDDEN)
+
+    ##= docs/requirements/user-policies.md#fm-pol-11
+    ##= type=test
+    ## The limit MUST also apply to invitations by email address or phone number, whose invitee counts as a user who is not of type bot.
+    async def test_3pid_invite_capped(self):
+        mod, _ = make({"@bot:x": "join"}, ALLOW_3PID)
+        self.assertEqual(await invite_3pid(mod), NOT_SPAM)
+        mod, _ = make({"@bot:x": "join", "@anna:x": "invite"}, ALLOW_3PID)
+        self.assertEqual(await invite_3pid(mod), Codes.FORBIDDEN)
+
+    ##= docs/requirements/user-policies.md#fm-pol-11
+    ##= type=test
+    ## Every m.room.third_party_invite in the room MUST count as one user who is not of type bot, also after it has been redeemed.
+    async def test_third_party_invite_counted(self):
+        mod, _ = make({"@bot:x": "join"}, ALLOW_3PID, third_party=["tok"])
+        self.assertEqual(await invite(mod, "@anna:x"), Codes.FORBIDDEN)
+        self.assertEqual(await invite_3pid(mod), Codes.FORBIDDEN)
+        self.assertEqual(await invite(mod, "@bot2:x"), NOT_SPAM)

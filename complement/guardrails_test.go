@@ -78,6 +78,51 @@ func TestBotGuardrails(t *testing.T) {
 	})
 }
 
+func TestEncryptionAlgorithm(t *testing.T) {
+	d := complement.Deploy(t, 1)
+	defer d.Destroy(t)
+	bot := newBot(t, d)
+
+	t.Run("AK-FM-POL-10.4", func(t *testing.T) {
+		before := len(gjson.GetBytes(client.ParseJSON(t, bot.MustDo(t, "GET", csapi("joined_rooms"))), "joined_rooms").Array())
+		body := botCreateRoomBody(map[string]any{"initial_state": []map[string]any{{
+			"type": "m.room.encryption", "state_key": "", "content": map[string]any{"algorithm": "none"},
+		}}})
+		res := bot.Do(t, "POST", csapi("createRoom"), client.WithJSONBody(t, body))
+		//= docs/requirements/user-policies.md#ak-fm-pol-10-4
+		//= type=test
+		//# THEN Synapse MUST respond with 403
+		mustForbidden(t, res)
+		//= docs/requirements/user-policies.md#ak-fm-pol-10-4
+		//= type=test
+		//# AND no room MUST be created
+		after := len(gjson.GetBytes(client.ParseJSON(t, bot.MustDo(t, "GET", csapi("joined_rooms"))), "joined_rooms").Array())
+		if after != before {
+			t.Fatalf("joined rooms %d -> %d", before, after)
+		}
+	})
+
+	t.Run("AK-FM-POL-10.5", func(t *testing.T) {
+		roomID := botCreateRoom(t, bot, nil)
+		for _, content := range []map[string]any{{}, {"algorithm": "none"}} {
+			res := bot.Do(t, "PUT", csapi("rooms", roomID, "state", "m.room.encryption", ""),
+				client.WithJSONBody(t, content))
+			//= docs/requirements/user-policies.md#ak-fm-pol-10-5
+			//= type=test
+			//# THEN Synapse MUST reject the event
+			if res.StatusCode < 400 {
+				t.Fatalf("m.room.encryption %v accepted with %d", content, res.StatusCode)
+			}
+			//= docs/requirements/user-policies.md#ak-fm-pol-10-5
+			//= type=test
+			//# AND the room's encryption algorithm MUST remain m.megolm.v1.aes-sha2
+			must.MatchResponse(t, bot.Do(t, "GET", csapi("rooms", roomID, "state", "m.room.encryption", "")), match.HTTPResponse{
+				JSON: []match.JSON{match.JSONKeyEqual("algorithm", "m.megolm.v1.aes-sha2")},
+			})
+		}
+	})
+}
+
 func TestAdminBypassIsDocumented(t *testing.T) {
 	d := complement.Deploy(t, 1)
 	defer d.Destroy(t)

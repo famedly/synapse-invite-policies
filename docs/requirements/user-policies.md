@@ -184,9 +184,11 @@ THEN Synapse MUST respond with 200 in each case
 
 Title: Defaults
 
-Unless configured otherwise, allow MUST permit the actions create_room, invite, invite_3pid, send_state_event and join_uninvited_room only for type bot.
+Unless configured otherwise, allow MUST permit the actions create_room, invite, send_state_event and join_uninvited_room only for type bot.
 
-Unless configured otherwise, allow MUST permit the actions create_room_alias and publish_room for no user type.
+Unless configured otherwise, allow MUST permit the actions invite_3pid, create_room_alias and publish_room for no user type.
+
+Note: Invitations by email address or phone number are redeemed later without another module check, so they are off by default.
 
 ### AK-FM-POL-5.1
 
@@ -206,6 +208,28 @@ Title: Invalid configuration
 
 If the configuration contains an unknown action, an unknown key or a value of the wrong type, Synapse MUST NOT start.
 
+### FM-POL-7
+
+Title: No invitations from other homeservers
+
+The module MUST reject every invitation from another homeserver unless allow_federated_invites is true.
+
+Unless configured otherwise, allow_federated_invites MUST be false.
+
+Note: Synapse gives modules no callback for a local user knocking on a room of another homeserver. Operators who need to prevent that restrict federation in Synapse itself, for example with federation_domain_whitelist.
+
+### AK-FM-POL-7.1
+
+Title: An invitation from another homeserver is rejected
+
+GIVEN two homeservers that both run the module with the defaults
+
+WHEN a user of the second homeserver invites a user of the first homeserver
+
+THEN the invitation MUST fail
+
+AND the invited user MUST NOT receive an invitation
+
 ## Room guardrails
 
 ### FM-POL-10
@@ -221,6 +245,8 @@ The history visibility of a room MUST NOT be world_readable.
 The guest access of a room MUST NOT be can_join.
 
 Every room MUST be encrypted from its creation.
+
+The encryption algorithm of a room MUST be m.megolm.v1.aes-sha2.
 
 The module MUST reject every room creation and every event that would violate one of these conditions.
 
@@ -256,6 +282,28 @@ THEN Synapse MUST reject the event
 
 AND the room's setting MUST remain unchanged
 
+### AK-FM-POL-10.4
+
+Title: A bot cannot create a room with an unknown encryption algorithm
+
+WHEN a user of type bot calls createRoom with m.room.encryption in initial_state whose algorithm is not m.megolm.v1.aes-sha2
+
+THEN Synapse MUST respond with 403
+
+AND no room MUST be created
+
+### AK-FM-POL-10.5
+
+Title: A bot cannot change the encryption algorithm
+
+GIVEN an encrypted room that a bot has created
+
+WHEN the bot sends m.room.encryption with empty content or with algorithm none
+
+THEN Synapse MUST reject the event
+
+AND the room's encryption algorithm MUST remain m.megolm.v1.aes-sha2
+
 ### FM-POL-11
 
 Title: At most one non-bot user per room
@@ -266,7 +314,13 @@ Unless configured otherwise, max_default_members_per_room MUST equal 1.
 
 Multiple users of type bot MUST be allowed in a room.
 
+The limit MUST also apply to invitations by email address or phone number, whose invitee counts as a user who is not of type bot.
+
+Every m.room.third_party_invite in the room MUST count as one user who is not of type bot, also after it has been redeemed.
+
 Note: All users not of type bot count, including those who left the room or were banned.
+
+Note: The module checks the limit inside one Synapse process. With several workers, two invitations processed at the same time on different workers can both pass, so deployments with workers route all membership requests of a room to one worker.
 
 ### AK-FM-POL-11.1
 
@@ -301,6 +355,18 @@ WHEN a bot invites another user of type default
 THEN Synapse MUST respond with 403
 
 AND the other user MUST NOT receive an invitation
+
+### AK-FM-POL-11.4
+
+Title: An invitation by email counts towards the limit
+
+GIVEN allow.invite_3pid contains bot
+
+AND a room in which a user of type default is already invited or a member
+
+WHEN a bot invites an email address to the room
+
+THEN Synapse MUST respond with 403 and M_FORBIDDEN
 
 ## Delivery
 

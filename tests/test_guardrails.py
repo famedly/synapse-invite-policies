@@ -13,6 +13,9 @@ ENC = {
 }
 
 
+ENC_EVENT = ("m.room.encryption", {"algorithm": "m.megolm.v1.aes-sha2"})
+
+
 def state(event_type, content):
     return {"type": event_type, "state_key": "", "content": content}
 
@@ -50,6 +53,9 @@ class CheckCreateRoomTest(unittest.TestCase):
     ## Every room MUST be encrypted from its creation.
     ##= docs/requirements/user-policies.md#fm-pol-10
     ##= type=test
+    ## The encryption algorithm of a room MUST be m.megolm.v1.aes-sha2.
+    ##= docs/requirements/user-policies.md#fm-pol-10
+    ##= type=test
     ## The module MUST reject every room creation and every event that would violate one of these conditions.
     def test_violations(self):
         cases = {
@@ -72,6 +78,14 @@ class CheckCreateRoomTest(unittest.TestCase):
                 ]
             ),
             "no encryption": {"preset": "private_chat"},
+            "empty encryption": {
+                "preset": "private_chat",
+                "initial_state": [state("m.room.encryption", {})],
+            },
+            "encryption none": {
+                "preset": "private_chat",
+                "initial_state": [state("m.room.encryption", {"algorithm": "none"})],
+            },
         }
         for name, content in cases.items():
             with self.subTest(name):
@@ -117,6 +131,8 @@ class CallbackTest(unittest.IsolatedAsyncioTestCase):
                 "m.room.history_visibility", {"history_visibility": "world_readable"}
             ),
             event("m.room.guest_access", {"guest_access": "can_join"}),
+            event("m.room.encryption", {}),
+            event("m.room.encryption", {"algorithm": "none"}),
         ):
             self.assertEqual(await p.check_event_allowed(ev, {}), (False, None))
         self.assertEqual(
@@ -129,5 +145,9 @@ class CallbackTest(unittest.IsolatedAsyncioTestCase):
             await p.check_event_allowed(
                 event("m.room.join_rules", {"join_rule": "invite"}), {}
             ),
+            (True, None),
+        )
+        self.assertEqual(
+            await p.check_event_allowed(event(*ENC_EVENT), {}),
             (True, None),
         )

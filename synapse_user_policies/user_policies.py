@@ -22,6 +22,7 @@ class UserPolicies:
         api.register_spam_checker_callbacks(
             user_may_create_room=self.user_may_create_room,
             user_may_invite=self.user_may_invite,
+            federated_user_may_invite=self.federated_user_may_invite,
             user_may_send_3pid_invite=self.user_may_send_3pid_invite,
             user_may_create_room_alias=self.user_may_create_room_alias,
             user_may_publish_room=self.user_may_publish_room,
@@ -98,26 +99,49 @@ class UserPolicies:
     ## The module MUST ensure that in a room at most as many users who are not of type bot have ever been invited or been members as max_default_members_per_room specifies.
     ##= docs/requirements/user-policies.md#fm-pol-11
     ## Unless configured otherwise, max_default_members_per_room MUST equal 1.
+    ##= docs/requirements/user-policies.md#fm-pol-11
+    ## Every m.room.third_party_invite in the room MUST count as one user who is not of type bot, also after it has been redeemed.
     async def _default_member_count(
         self, room_id: str, exclude: str | None = None
     ) -> int:
         # Counts every non-bot member entry of any membership (left and banned too).
         # exclude: the invitee, so re-inviting an existing member does not count them twice.
-        state = await self._api.get_room_state(room_id, [("m.room.member", None)])
+        state = await self._api.get_room_state(
+            room_id, [("m.room.member", None), ("m.room.third_party_invite", None)]
+        )
         count = 0
-        for event in state.values():
-            if event.state_key == exclude:
+        for event_type, state_key in state:
+            if event_type == "m.room.third_party_invite":
+                # The invitee is unknown until redeemed: count as non-bot (fail-closed).
+                count += 1
                 continue
-            _, user_type = await self._user_type(event.state_key)
+            if state_key == exclude:
+                continue
+            _, user_type = await self._user_type(state_key)
             count += user_type != "bot"  # unknown userinfo also yields None
         return count
 
     ##= docs/requirements/user-policies.md#fm-pol-3
     ## The module MUST check the action invite_3pid on invitations by email address or phone number.
+    ##= docs/requirements/user-policies.md#fm-pol-11
+    ## The limit MUST also apply to invitations by email address or phone number, whose invitee counts as a user who is not of type bot.
     async def user_may_send_3pid_invite(
         self, inviter: str, medium: str, address: str, room_id: str
     ):
-        return await self._gate("invite_3pid", inviter)
+        verdict = await self._gate("invite_3pid", inviter)
+        # Synapse does not call user_may_invite when the invitation is redeemed, so the cap is checked here.
+        if verdict is NOT_SPAM and await self._default_member_count(room_id) >= (
+            self._config.max_default_members_per_room
+        ):
+            return Codes.FORBIDDEN
+        return verdict
+
+    ##= docs/requirements/user-policies.md#fm-pol-7
+    ## The module MUST reject every invitation from another homeserver unless allow_federated_invites is true.
+    async def federated_user_may_invite(self, event):
+        if self._config.allow_federated_invites:
+            return NOT_SPAM
+        return Codes.FORBIDDEN
 
     ##= docs/requirements/user-policies.md#fm-pol-3
     ## The module MUST check the action create_room_alias when an alias is created, including via room_alias_name in createRoom.

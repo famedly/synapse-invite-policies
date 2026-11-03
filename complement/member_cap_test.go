@@ -1,10 +1,13 @@
 package complement_test
 
 import (
+	"net/http"
 	"testing"
 
 	"github.com/matrix-org/complement"
 	"github.com/matrix-org/complement/client"
+	"github.com/matrix-org/complement/match"
+	"github.com/matrix-org/complement/must"
 )
 
 func TestMemberCap(t *testing.T) {
@@ -40,6 +43,25 @@ func TestMemberCap(t *testing.T) {
 		if n := pendingInvites(t, bot2); n != 1 {
 			t.Fatalf("second bot has %d invites", n)
 		}
+	})
+
+	t.Run("AK-FM-POL-11.4", func(t *testing.T) {
+		user := newDefaultUser(t, d)
+		roomID := botCreateRoom(t, bot, nil)
+		bot.MustInviteRoom(t, roomID, user.UserID)
+		// Without the cap Synapse would go on to the (unreachable) identity server and fail differently.
+		res := bot.Do(t, "POST", csapi("rooms", roomID, "invite"),
+			client.WithJSONBody(t, map[string]any{
+				"id_server": "id.example.org", "id_access_token": "token",
+				"medium": "email", "address": "x@example.org",
+			}))
+		//= docs/requirements/user-policies.md#ak-fm-pol-11-4
+		//= type=test
+		//# THEN Synapse MUST respond with 403 and M_FORBIDDEN
+		must.MatchResponse(t, res, match.HTTPResponse{
+			StatusCode: http.StatusForbidden,
+			JSON:       []match.JSON{match.JSONKeyEqual("errcode", "M_FORBIDDEN")},
+		})
 	})
 
 	t.Run("AK-FM-POL-11.3", func(t *testing.T) {

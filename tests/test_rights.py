@@ -42,6 +42,7 @@ def make(config=None, user_type="bot", found=True):
     api.get_userinfo_by_id = AsyncMock(
         return_value=Mock(user_type=user_type) if found else None
     )
+    api.get_room_state = AsyncMock(return_value={})
     return UserPolicies(UserPolicies.parse_config(config or {}), api), api
 
 
@@ -155,5 +156,15 @@ class RightsTest(unittest.IsolatedAsyncioTestCase):
         _, api = make()
         api.register_spam_checker_callbacks.assert_called_once()
         self.assertEqual(
-            set(api.register_spam_checker_callbacks.call_args.kwargs), set(CALLS)
+            set(api.register_spam_checker_callbacks.call_args.kwargs),
+            set(CALLS) | {"federated_user_may_invite"},
         )
+
+    ##= docs/requirements/user-policies.md#fm-pol-7
+    ##= type=test
+    ## The module MUST reject every invitation from another homeserver unless allow_federated_invites is true.
+    async def test_federated_invite(self):
+        mod, _ = make()
+        self.assertEqual(await mod.federated_user_may_invite(Mock()), Codes.FORBIDDEN)
+        mod, _ = make({"allow_federated_invites": True})
+        self.assertEqual(await mod.federated_user_may_invite(Mock()), NOT_SPAM)

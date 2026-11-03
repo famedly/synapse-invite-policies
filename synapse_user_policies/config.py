@@ -15,13 +15,13 @@ ACTIONS = (
 )
 
 ##= docs/requirements/user-policies.md#fm-pol-5
-## Unless configured otherwise, allow MUST permit the actions create_room, invite, invite_3pid, send_state_event and join_uninvited_room only for type bot.
+## Unless configured otherwise, allow MUST permit the actions create_room, invite, send_state_event and join_uninvited_room only for type bot.
 ##= docs/requirements/user-policies.md#fm-pol-5
-## Unless configured otherwise, allow MUST permit the actions create_room_alias and publish_room for no user type.
+## Unless configured otherwise, allow MUST permit the actions invite_3pid, create_room_alias and publish_room for no user type.
 _DEFAULT_ALLOW = {
     "create_room": ["bot"],
     "invite": ["bot"],
-    "invite_3pid": ["bot"],
+    "invite_3pid": [],
     "send_state_event": ["bot"],
     "join_uninvited_room": ["bot"],
     "create_room_alias": [],
@@ -33,6 +33,7 @@ _KEYS = {
     "always_allowed_state_events",
     "alias_pattern",
     "max_default_members_per_room",
+    "allow_federated_invites",
 }
 
 
@@ -42,6 +43,7 @@ class Config:
     always_allowed_state_events: frozenset
     alias_pattern: re.Pattern | None
     max_default_members_per_room: int
+    allow_federated_invites: bool
 
 
 def _str_list(value, what: str) -> frozenset:
@@ -89,7 +91,13 @@ def parse_config(raw: dict) -> Config:
     ):
         raise ConfigError("max_default_members_per_room must be an integer >= 1")
 
-    return Config(allow, events, pattern, max_members)
+    ##= docs/requirements/user-policies.md#fm-pol-7
+    ## Unless configured otherwise, allow_federated_invites MUST be false.
+    federated = raw.get("allow_federated_invites", False)
+    if not isinstance(federated, bool):
+        raise ConfigError("allow_federated_invites must be a boolean")
+
+    return Config(allow, events, pattern, max_members, federated)
 
 
 ##= docs/requirements/user-policies.md#fm-pol-2

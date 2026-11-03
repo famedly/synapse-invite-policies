@@ -22,11 +22,16 @@ func newAdmin(t *testing.T, d complement.Deployment) *client.CSAPI {
 	return d.Register(t, "hs1", helpers.RegistrationOpts{IsAdmin: true})
 }
 
-// newBot registers a user and lets an admin set its user_type to "bot".
+// newBot registers a user on hs1 and lets an admin set its user_type to "bot".
 func newBot(t *testing.T, d complement.Deployment) *client.CSAPI {
 	t.Helper()
-	bot := d.Register(t, "hs1", helpers.RegistrationOpts{})
-	admin := newAdmin(t, d)
+	return newBotOn(t, d, "hs1")
+}
+
+func newBotOn(t *testing.T, d complement.Deployment, hs string) *client.CSAPI {
+	t.Helper()
+	bot := d.Register(t, hs, helpers.RegistrationOpts{})
+	admin := d.Register(t, hs, helpers.RegistrationOpts{IsAdmin: true})
 	admin.MustDo(t, "PUT", []string{"_synapse", "admin", "v2", "users", bot.UserID},
 		client.WithJSONBody(t, map[string]any{"user_type": "bot"}))
 	return bot

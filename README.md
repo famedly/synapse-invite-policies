@@ -7,7 +7,7 @@ A Synapse module that restricts which user types (Synapse `user_type`, `default`
 
 ## Warning: server admins
 
-Synapse skips spam-checker callbacks for server admins. Bots must therefore **never** be server admins, otherwise the action policies do not apply to them. This also applies to the `max_default_members_per_room` cap (enforced in `user_may_invite`), which is skipped for admins. The room guardrails are enforced for admins as well.
+Synapse skips spam-checker callbacks for server admins. Bots must therefore **never** be server admins, otherwise the action policies do not apply to them. This also applies to the `max_default_members_per_room` cap (enforced in `user_may_invite` and `user_may_send_3pid_invite`), which is skipped for admins. The room guardrails are enforced for admins as well.
 
 ## Warning: server notices
 
@@ -33,7 +33,7 @@ modules:
         # Defaults, shown for reference. Adding `default` to an action re-opens it for users.
         create_room: [bot]
         invite: [bot]
-        invite_3pid: [bot]
+        invite_3pid: []
         send_state_event: [bot]
         join_uninvited_room: [bot]
         create_room_alias: []
@@ -41,6 +41,7 @@ modules:
       always_allowed_state_events: []
       alias_pattern: null
       max_default_members_per_room: 1
+      allow_federated_invites: false
 ```
 
 | Key | Default | Meaning |
@@ -48,7 +49,8 @@ modules:
 | `allow` | see below | Map from action to the list of user types allowed to perform it. Only the actions you name are replaced; the others keep their defaults. An action missing from the effective map is forbidden for everyone. |
 | `always_allowed_state_events` | `[]` | State event types that `send_state_event` always permits. |
 | `alias_pattern` | `null` | Regular expression that room aliases must match, matched from the start of the alias (`re.match`; applies when `create_room_alias` is allowed); `null` means no restriction. |
-| `max_default_members_per_room` | `1` | Maximum number of non-bot users per room (integer >= 1). Every user of any type except `bot` (including `support` and unknown users) who was ever invited or a member counts, also if they left or were banned. Bots are not counted and are never blocked by the cap. |
+| `max_default_members_per_room` | `1` | Maximum number of non-bot users per room (integer >= 1). Every user of any type except `bot` (including `support` and unknown users) who was ever invited or a member counts, also if they left or were banned. Bots are not counted and are never blocked by the cap. Every `m.room.third_party_invite` (invitation by email or phone) counts as one non-bot user, also after it was redeemed. |
+| `allow_federated_invites` | `false` | Whether users of other homeservers may invite local users. By default every invitation arriving over federation is rejected. |
 
 Default `allow`:
 
@@ -56,7 +58,7 @@ Default `allow`:
 | --- | --- |
 | `create_room` | `bot` |
 | `invite` | `bot` |
-| `invite_3pid` | `bot` |
+| `invite_3pid` | none |
 | `send_state_event` | `bot` |
 | `join_uninvited_room` | `bot` |
 | `create_room_alias` | none |
@@ -66,7 +68,15 @@ User type `default` stands for accounts without `user_type`. Unknown actions, un
 
 ## Room guardrails
 
-Independent of user type (also for bots): join rule is always `invite`, history visibility is never `world_readable`, guest access is never `can_join` (`private_chat` rooms get `forbidden`), and every room is encrypted from creation. Violating room creations and events are rejected.
+Independent of user type (also for bots): join rule is always `invite`, history visibility is never `world_readable`, guest access is never `can_join` (`private_chat` rooms get `forbidden`), and every room is encrypted from creation. Violating room creations and events are rejected. The encryption algorithm must be `m.megolm.v1.aes-sha2`, both at creation and in later `m.room.encryption` events.
+
+## Warning: workers
+
+The member cap is checked inside one Synapse process (check-then-act). Two invitations handled at the same time by different workers can both pass. In multi-worker deployments, route all membership requests (`/invite`, `/join`, `/state/m.room.member`, `createRoom`) to one worker.
+
+## Warning: federation
+
+Invitations from other homeservers are rejected unless `allow_federated_invites` is `true`. Synapse offers modules no callback for a local user knocking on a room of another homeserver; to prevent that, restrict federation in Synapse itself (for example `federation_domain_whitelist`).
 
 ## Testing
 

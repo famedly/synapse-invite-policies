@@ -4,6 +4,7 @@ _STATE_RULES = {
     "m.room.history_visibility": lambda c: c.get("history_visibility")
     == "world_readable",
     "m.room.guest_access": lambda c: c.get("guest_access") == "can_join",
+    "m.room.encryption": lambda c: c.get("algorithm") != "m.megolm.v1.aes-sha2",
 }
 
 
@@ -13,6 +14,8 @@ _STATE_RULES = {
 ## The history visibility of a room MUST NOT be world_readable.
 ##= docs/requirements/user-policies.md#fm-pol-10
 ## The guest access of a room MUST NOT be can_join.
+##= docs/requirements/user-policies.md#fm-pol-10
+## The encryption algorithm of a room MUST be m.megolm.v1.aes-sha2.
 def state_event_violation(event_type: str, content: dict) -> bool:
     rule = _STATE_RULES.get(event_type)
     return bool(rule and rule(content))

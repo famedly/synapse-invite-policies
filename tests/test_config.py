@@ -8,25 +8,28 @@ from synapse_user_policies.config import allowed, parse_config
 class ConfigTest(unittest.TestCase):
     ##= docs/requirements/user-policies.md#fm-pol-5
     ##= type=test
-    ## Unless configured otherwise, allow MUST permit the actions create_room, invite, invite_3pid, send_state_event and join_uninvited_room only for type bot.
+    ## Unless configured otherwise, allow MUST permit the actions create_room, invite, send_state_event and join_uninvited_room only for type bot.
     ##= docs/requirements/user-policies.md#fm-pol-5
     ##= type=test
-    ## Unless configured otherwise, allow MUST permit the actions create_room_alias and publish_room for no user type.
+    ## Unless configured otherwise, allow MUST permit the actions invite_3pid, create_room_alias and publish_room for no user type.
+    ##= docs/requirements/user-policies.md#fm-pol-7
+    ##= type=test
+    ## Unless configured otherwise, allow_federated_invites MUST be false.
     def test_defaults(self):
         cfg = parse_config({})
         for a in (
             "create_room",
             "invite",
-            "invite_3pid",
             "send_state_event",
             "join_uninvited_room",
         ):
             self.assertEqual(cfg.allow[a], frozenset({"bot"}), a)
-        for a in ("create_room_alias", "publish_room"):
+        for a in ("invite_3pid", "create_room_alias", "publish_room"):
             self.assertEqual(cfg.allow[a], frozenset(), a)
         self.assertEqual(cfg.always_allowed_state_events, frozenset())
         self.assertIsNone(cfg.alias_pattern)
         self.assertEqual(cfg.max_default_members_per_room, 1)
+        self.assertFalse(cfg.allow_federated_invites)
 
     def test_partial_allow_keeps_other_defaults(self):
         cfg = parse_config({"allow": {"invite": ["bot", "default"]}})
@@ -68,6 +71,7 @@ class ConfigTest(unittest.TestCase):
             "max str": {"max_default_members_per_room": "1"},
             "alias_pattern int": {"alias_pattern": 5},
             "invalid regex": {"alias_pattern": "("},
+            "federated str": {"allow_federated_invites": "true"},
         }
         for name, raw in cases.items():
             with self.subTest(name), self.assertRaises(ConfigError):
@@ -80,9 +84,11 @@ class ConfigTest(unittest.TestCase):
                 "always_allowed_state_events": ["m.room.name"],
                 "alias_pattern": "#x:.*",
                 "max_default_members_per_room": 2,
+                "allow_federated_invites": True,
             }
         )
         self.assertTrue(allowed(cfg, "publish_room", "bot"))
         self.assertEqual(cfg.always_allowed_state_events, frozenset({"m.room.name"}))
         self.assertTrue(cfg.alias_pattern.fullmatch("#x:y"))
         self.assertEqual(cfg.max_default_members_per_room, 2)
+        self.assertTrue(cfg.allow_federated_invites)
