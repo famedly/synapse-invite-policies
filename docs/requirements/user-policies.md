@@ -368,6 +368,34 @@ WHEN a bot invites an email address to the room
 
 THEN Synapse MUST respond with 403 and M_FORBIDDEN
 
+## Accounts from single sign-on
+
+### FM-POL-30
+
+Title: Random localparts for accounts from single sign-on
+
+The module MUST provide the OIDC user mapping provider synapse_user_policies.RandomLocalpartMapping.
+
+The mapping provider MUST use the claim sub of the identity provider as the remote user ID.
+
+For a new account, the mapping provider MUST return a localpart that is the lower-case text form of a random UUIDv4.
+
+The mapping provider MUST NOT let the user confirm or choose the localpart.
+
+The mapping provider MUST NOT take over a display name, an avatar or email addresses from the identity provider.
+
+Note: Synapse finds an existing account by identity provider and remote user ID and calls the mapping provider only for new accounts. A localpart from an email address or a name could be guessed.
+
+### FM-POL-31
+
+Title: No media after erasure
+
+When an account of the homeserver is deactivated with erase, the module MUST delete all media the account uploaded.
+
+This MUST apply to deactivation by a server admin and by the user.
+
+Note: Synapse itself deletes no media on deactivation. The module API has no media calls, so the module uses Synapse's store and media repository, as Synapse's admin API does.
+
 ## Delivery
 
 ### FM-POL-20

@@ -66,6 +66,22 @@ Default `allow`:
 
 User type `default` stands for accounts without `user_type`. Unknown actions, unknown keys or values of the wrong type prevent Synapse from starting. Rejected actions answer with 403 `M_FORBIDDEN`; if the user type cannot be determined the action is rejected.
 
+## Accounts from single sign-on
+
+For homeservers whose users sign in with Synapse's own SSO (`oidc_providers`), the package has an OIDC user mapping provider that gives every new account a random UUIDv4 localpart and takes over nothing else (no display name, avatar or email) from the identity provider, so nobody is asked to pick a username and no localpart can be guessed:
+
+```yaml
+oidc_providers:
+  - idp_id: google
+    # ...
+    user_mapping_provider:
+      module: synapse_user_policies.RandomLocalpartMapping
+```
+
+## Media after erasure
+
+When an account is deactivated with `erase` (by a server admin or by the user via `/account/deactivate`), `UserPolicies` deletes all media the account uploaded; Synapse itself keeps them. The module API has no media calls, so this uses Synapse's store and media repository the way its admin API does.
+
 ## Room guardrails
 
 Independent of user type (also for bots): join rule is always `invite`, history visibility is never `world_readable`, guest access is never `can_join` (`private_chat` rooms get `forbidden`), and every room is encrypted from creation. Violating room creations and events are rejected. The encryption algorithm must be `m.megolm.v1.aes-sha2`, both at creation and in later `m.room.encryption` events.

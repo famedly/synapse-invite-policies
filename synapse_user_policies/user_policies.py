@@ -32,6 +32,7 @@ class UserPolicies:
         api.register_third_party_rules_callbacks(
             check_event_allowed=self.check_event_allowed,
             on_create_room=self.on_create_room,
+            on_user_deactivation_status_changed=self.on_user_deactivation_status_changed,
         )
 
     ##= docs/requirements/user-policies.md#fm-pol-10
@@ -182,3 +183,28 @@ class UserPolicies:
         if is_invited:
             return NOT_SPAM
         return await self._gate("join_uninvited_room", user_id)
+
+    ##= docs/requirements/user-policies.md#fm-pol-31
+    ## When an account of the homeserver is deactivated with erase, the module MUST delete all media the account uploaded.
+    ##= docs/requirements/user-policies.md#fm-pol-31
+    ## This MUST apply to deactivation by a server admin and by the user.
+    async def on_user_deactivation_status_changed(
+        self, user_id: str, deactivated: bool, by_admin: bool
+    ) -> None:
+        # The module API has no media calls: this uses Synapse's store and media repository,
+        # as its admin API does (DELETE /_synapse/admin/v1/users/<user_id>/media). Synapse
+        # marks the user erased before it calls this.
+        hs = self._api._hs
+        store = hs.get_datastores().main
+        if not deactivated or not await store.is_user_erased(user_id):
+            return
+        media_ids: list[str] = []
+        while True:
+            page, total = await store.get_local_media_by_user_paginate(
+                len(media_ids), 100, user_id
+            )
+            media_ids += [m.media_id for m in page]
+            if not page or len(media_ids) >= total:
+                break
+        if media_ids:
+            await hs.get_media_repository().delete_local_media_ids(media_ids)

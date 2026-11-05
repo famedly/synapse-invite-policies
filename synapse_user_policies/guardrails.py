@@ -1,8 +1,9 @@
 # event type -> predicate that is true when the content violates FM-POL-10.
 _STATE_RULES = {
     "m.room.join_rules": lambda c: c.get("join_rule") != "invite",
-    "m.room.history_visibility": lambda c: c.get("history_visibility")
-    == "world_readable",
+    "m.room.history_visibility": lambda c: (
+        c.get("history_visibility") == "world_readable"
+    ),
     "m.room.guest_access": lambda c: c.get("guest_access") == "can_join",
     "m.room.encryption": lambda c: c.get("algorithm") != "m.megolm.v1.aes-sha2",
 }
