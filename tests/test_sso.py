@@ -99,11 +99,12 @@ class MediaPurgeTest(unittest.TestCase):
 
     def test_keeps_media_without_erase_or_on_reactivation(self):
         for erased, deactivated in ((False, True), (True, False)):
-            mod, repo = make_policies(erased=erased)
+            mod, repo, store = make_policies(erased=erased)
             asyncio.run(
                 mod.on_user_deactivation_status_changed("@u:x", deactivated, True)
             )
             repo.delete_local_media_ids.assert_not_awaited()
+            store.remove_user_external_id.assert_not_awaited()
 
     def test_no_media(self):
         mod, repo, _ = make_policies(media=())
