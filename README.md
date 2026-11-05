@@ -78,9 +78,9 @@ oidc_providers:
       module: synapse_user_policies.RandomLocalpartMapping
 ```
 
-## Media after erasure
+## Media and external IDs after erasure
 
-When an account is deactivated with `erase` (by a server admin or by the user via `/account/deactivate`), `UserPolicies` deletes all media the account uploaded; Synapse itself keeps them. The module API has no media calls, so this uses Synapse's store and media repository the way its admin API does.
+When an account is deactivated with `erase` (by a server admin or by the user via `/account/deactivate`), `UserPolicies` deletes all media the account uploaded and removes its external IDs (the link to the identity provider account, so a new sign-in starts a new account); Synapse itself keeps both. The module API has no media calls, so this uses Synapse's store and media repository the way its admin API does.
 
 ## Room guardrails
 

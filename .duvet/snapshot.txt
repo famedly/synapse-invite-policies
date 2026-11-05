@@ -138,6 +138,7 @@ SPECIFICATION: [Synapse module synapse-user-policies](docs/requirements/user-pol
 
   SECTION: [FM-POL-31](#fm-pol-31)
     TEXT[!MUST,implementation,test]: When an account of the homeserver is deactivated with erase, the module MUST delete all media the account uploaded.
+    TEXT[!MUST,implementation,test]: When an account of the homeserver is deactivated with erase, the module MUST remove the account's external IDs.
     TEXT[!MUST,implementation,test]: This MUST apply to deactivation by a server admin and by the user.
 
   SECTION: [FM-POL-20](#fm-pol-20)

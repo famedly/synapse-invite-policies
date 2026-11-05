@@ -187,17 +187,22 @@ class UserPolicies:
     ##= docs/requirements/user-policies.md#fm-pol-31
     ## When an account of the homeserver is deactivated with erase, the module MUST delete all media the account uploaded.
     ##= docs/requirements/user-policies.md#fm-pol-31
+    ## When an account of the homeserver is deactivated with erase, the module MUST remove the account's external IDs.
+    ##= docs/requirements/user-policies.md#fm-pol-31
     ## This MUST apply to deactivation by a server admin and by the user.
     async def on_user_deactivation_status_changed(
         self, user_id: str, deactivated: bool, by_admin: bool
     ) -> None:
-        # The module API has no media calls: this uses Synapse's store and media repository,
-        # as its admin API does (DELETE /_synapse/admin/v1/users/<user_id>/media). Synapse
-        # marks the user erased before it calls this.
+        # The module API has neither media nor external ID calls: this uses Synapse's store and
+        # media repository, as its admin API does (DELETE /_synapse/admin/v1/users/<id>/media,
+        # PUT /_synapse/admin/v2/users/<id> with external_ids). Synapse marks the user erased
+        # before it calls this.
         hs = self._api._hs
         store = hs.get_datastores().main
         if not deactivated or not await store.is_user_erased(user_id):
             return
+        for auth_provider, external_id in await store.get_external_ids_by_user(user_id):
+            await store.remove_user_external_id(auth_provider, external_id, user_id)
         media_ids: list[str] = []
         while True:
             page, total = await store.get_local_media_by_user_paginate(
