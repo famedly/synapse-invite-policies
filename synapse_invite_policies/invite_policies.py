@@ -26,7 +26,7 @@ class InvitePoliciesConfig:
 
 
 class InvitePolicies:
-    __version__ = "0.0.0"
+    __version__ = "1.0.0"
 
     def __init__(self, config: InvitePoliciesConfig, api: ModuleApi):
         self.api = api

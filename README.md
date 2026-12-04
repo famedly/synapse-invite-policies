@@ -17,8 +17,6 @@ Synapse Invite Policies is a synapse module to restrict invites on a homeserver.
 
 ## Installation
 
-**TODO**: requires publishing on pypi.
-
 ```console
 pip install synapse-invite-policies
 ```

@@ -26,11 +26,11 @@ classifiers = [
   "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dependencies = ["twisted"]
-version = "0.3.2"
+version = "1.0.0"
 
 [project.urls]
 Documentation = "https://github.com/famedly/synapse-invite-policies#synapse-invite-policies"
-Issues = "https://github.com/famedly/synapse-invite-policies/-/issues"
+Issues = "https://github.com/famedly/synapse-invite-policies/issues"
 Source = "https://github.com/famedly/synapse-invite-policies/"
 
 [tool.hatch.envs.default]
